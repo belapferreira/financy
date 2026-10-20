@@ -7,6 +7,7 @@ const typeDefs = `
   }
 `;
 
+// temp server
 async function bootstrap() {
   const server = new ApolloServer({
     typeDefs,
