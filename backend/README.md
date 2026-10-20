@@ -2,6 +2,12 @@
 
 Install dependencies with `npm install`, then start the server with `npm run dev`.
 
+Run `npm run prisma:generate` after installing dependencies and whenever
+`prisma/schema.prisma` changes. The `prisma-client` generator writes to
+`src/generated/prisma`; import `PrismaClient` from that generated client's
+`client.js` entry point. The shared SQLite client is exported as `prismaClient`
+from `prisma/prisma.ts` and reads `DATABASE_URL` from `.env`.
+
 TypeScript is pinned to the 6.0 release line, which is supported by the installed
 `typescript-eslint` version. TypeScript 7 is outside its supported peer range.
 

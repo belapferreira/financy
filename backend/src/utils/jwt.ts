@@ -1,0 +1,20 @@
+import jwt, { Secret, SignOptions } from 'jsonwebtoken';
+
+export interface JwtPayload {
+  id: string;
+  email: string;
+}
+
+export const signJwt = (payload: JwtPayload, expiresIn?: string) => {
+  const secret: Secret = process.env.JWT_SECRET as unknown as Secret;
+
+  let options: SignOptions;
+
+  if (expiresIn) {
+    options = { expiresIn: expiresIn as unknown as SignOptions['expiresIn'] };
+  } else {
+    options = {};
+  }
+
+  return jwt.sign(payload, secret, options);
+};
