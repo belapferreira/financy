@@ -1,27 +1,27 @@
-import { ApolloServer } from "@apollo/server"
-import { startStandaloneServer } from "@apollo/server/standalone"
+import { ApolloServer } from '@apollo/server';
+import { startStandaloneServer } from '@apollo/server/standalone';
 
 const typeDefs = `
   type Query {
     hello: String
   }
-`
+`;
 
 async function bootstrap() {
-  const server =  new ApolloServer({
+  const server = new ApolloServer({
     typeDefs,
     resolvers: {
       Query: {
-        hello: () => "Hello world!"
-      }
-    }
-  })
+        hello: () => 'Hello world!',
+      },
+    },
+  });
 
   const { url } = await startStandaloneServer(server, {
-    listen: { port: 4000 }
-  })
+    listen: { port: 4000 },
+  });
 
-  console.log(`🚀 Server ready at ${url}`)
+  console.log(`🚀 Server ready at ${url}`);
 }
 
-bootstrap()
+bootstrap();
