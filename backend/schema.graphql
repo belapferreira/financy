@@ -31,6 +31,7 @@ type Mutation {
   createTransaction(data: CreateTransactionInput!): TransactionModel!
   login(data: LoginInput!): LoginOutput!
   register(data: RegisterInput!): RegisterOutput!
+  updateTransaction(data: UpdateTransactionInput!, id: String!): TransactionModel!
 }
 
 type Query {
@@ -59,6 +60,14 @@ type TransactionModel {
   type: String!
   user: UserModel
   userId: String!
+}
+
+input UpdateTransactionInput {
+  amount: Float
+  category: String
+  date: DateTimeISO
+  description: String
+  type: String
 }
 
 type UserModel {

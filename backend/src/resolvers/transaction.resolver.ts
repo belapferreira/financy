@@ -7,7 +7,10 @@ import {
   UseMiddleware,
 } from 'type-graphql';
 
-import { CreateTransactionInput } from '../dtos/input/transaction.input.js';
+import {
+  CreateTransactionInput,
+  UpdateTransactionInput,
+} from '../dtos/input/transaction.input.js';
 import { GraphqlUser } from '../graphql/decorators/user.decorator.js';
 import { IsAuth } from '../middleware/auth.middleware.js';
 import { TransactionModel } from '../models/transaction.model.js';
@@ -27,6 +30,15 @@ export class TransactionResolver {
     @GraphqlUser() user: UserModel
   ): Promise<TransactionModel> {
     return this.transactionService.createTransaction(data, user.id);
+  }
+
+  @Mutation(() => TransactionModel)
+  async updateTransaction(
+    @Arg('id', () => String) id: string,
+    @Arg('data', () => UpdateTransactionInput) data: UpdateTransactionInput,
+    @GraphqlUser() user: UserModel
+  ): Promise<TransactionModel> {
+    return this.transactionService.updateTransaction(id, data, user.id);
   }
 
   @FieldResolver(() => UserModel)

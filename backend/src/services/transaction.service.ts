@@ -1,5 +1,8 @@
 import { prismaClient } from '../../prisma/prisma.js';
-import { CreateTransactionInput } from '../dtos/input/transaction.input.js';
+import {
+  CreateTransactionInput,
+  UpdateTransactionInput,
+} from '../dtos/input/transaction.input.js';
 
 export class TransactionService {
   async createTransaction(data: CreateTransactionInput, userId: string) {
@@ -15,5 +18,32 @@ export class TransactionService {
     });
 
     return transaction;
+  }
+
+  async updateTransaction(
+    id: string,
+    data: UpdateTransactionInput,
+    userId: string
+  ) {
+    const transaction = await prismaClient.transaction.findUnique({
+      where: { id, userId },
+    });
+
+    if (!transaction) {
+      throw new Error('Transaction not found');
+    }
+
+    const updatedTransaction = await prismaClient.transaction.update({
+      where: { id, userId },
+      data: {
+        type: data.type,
+        description: data.description,
+        date: data.date,
+        amount: data.amount,
+        category: data.category,
+      },
+    });
+
+    return updatedTransaction;
   }
 }
