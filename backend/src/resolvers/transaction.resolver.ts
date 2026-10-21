@@ -1,0 +1,36 @@
+import {
+  Arg,
+  FieldResolver,
+  Mutation,
+  Resolver,
+  Root,
+  UseMiddleware,
+} from 'type-graphql';
+
+import { CreateTransactionInput } from '../dtos/input/transaction.input.js';
+import { GraphqlUser } from '../graphql/decorators/user.decorator.js';
+import { IsAuth } from '../middleware/auth.middleware.js';
+import { TransactionModel } from '../models/transaction.model.js';
+import { UserModel } from '../models/user.model.js';
+import { TransactionService } from '../services/transaction.service.js';
+import { UserService } from '../services/user.service.js';
+
+@Resolver(() => TransactionModel)
+@UseMiddleware(IsAuth)
+export class TransactionResolver {
+  private transactionService = new TransactionService();
+  private userService = new UserService();
+
+  @Mutation(() => TransactionModel)
+  async createTransaction(
+    @Arg('data', () => CreateTransactionInput) data: CreateTransactionInput,
+    @GraphqlUser() user: UserModel
+  ): Promise<TransactionModel> {
+    return this.transactionService.createTransaction(data, user.id);
+  }
+
+  @FieldResolver(() => UserModel)
+  async user(@Root() transaction: TransactionModel): Promise<UserModel | null> {
+    return this.userService.findUserById(transaction.userId);
+  }
+}
