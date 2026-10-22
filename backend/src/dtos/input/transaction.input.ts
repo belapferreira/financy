@@ -1,9 +1,24 @@
-import { Field, GraphQLISODateTime, InputType } from 'type-graphql';
+import {
+  Field,
+  GraphQLISODateTime,
+  InputType,
+  registerEnumType,
+} from 'type-graphql';
+
+export enum TransactionType {
+  income = 'income',
+  expense = 'expense',
+}
+
+registerEnumType(TransactionType, {
+  name: 'TransactionType',
+  description: 'The type of the transaction',
+});
 
 @InputType()
 export class CreateTransactionInput {
-  @Field(() => String)
-  type!: string;
+  @Field(() => TransactionType)
+  type!: TransactionType;
 
   @Field(() => String)
   description!: string;
@@ -20,8 +35,8 @@ export class CreateTransactionInput {
 
 @InputType()
 export class UpdateTransactionInput {
-  @Field(() => String, { nullable: true })
-  type?: string;
+  @Field(() => TransactionType, { nullable: true })
+  type?: TransactionType;
 
   @Field(() => String, { nullable: true })
   description?: string;

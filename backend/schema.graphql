@@ -3,12 +3,61 @@
 # !!!   DO NOT MODIFY THIS FILE BY YOURSELF   !!!
 # -----------------------------------------------
 
+"""The color of the category"""
+enum CategoryColor {
+  blue
+  green
+  orange
+  pink
+  purple
+  red
+  yellow
+}
+
+"""The icon of the category"""
+enum CategoryIcon {
+  baggage
+  book
+  business
+  car
+  cart
+  dumbbell
+  gift
+  heart_pulse
+  house
+  mailbox
+  paw
+  piggy_bank
+  receipt
+  ticket
+  tool
+  utensils
+}
+
+type CategoryModel {
+  color: String!
+  createdAt: DateTimeISO!
+  description: String!
+  icon: String!
+  id: ID!
+  title: String!
+  user: UserModel
+  userId: String!
+}
+
+input CreateCategoryInput {
+  color: CategoryColor!
+  description: String!
+  icon: CategoryIcon!
+  title: String!
+}
+
 input CreateTransactionInput {
   amount: Float!
   category: String!
   date: DateTimeISO!
   description: String!
-  type: String!
+  type: TransactionType!
 }
 
 """
@@ -28,6 +77,7 @@ type LoginOutput {
 }
 
 type Mutation {
+  createCategory(data: CreateCategoryInput!): CategoryModel!
   createTransaction(data: CreateTransactionInput!): TransactionModel!
   deleteTransaction(id: String!): Boolean!
   login(data: LoginInput!): LoginOutput!
@@ -64,12 +114,18 @@ type TransactionModel {
   userId: String!
 }
 
+"""The type of the transaction"""
+enum TransactionType {
+  expense
+  income
+}
+
 input UpdateTransactionInput {
   amount: Float
   category: String
   date: DateTimeISO
   description: String
-  type: String
+  type: TransactionType
 }
 
 type UserModel {

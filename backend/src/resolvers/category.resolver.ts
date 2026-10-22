@@ -1,0 +1,36 @@
+import {
+  Arg,
+  FieldResolver,
+  Mutation,
+  Resolver,
+  Root,
+  UseMiddleware,
+} from 'type-graphql';
+
+import { CreateCategoryInput } from '../dtos/input/category.input.js';
+import { GraphqlUser } from '../graphql/decorators/user.decorator.js';
+import { IsAuth } from '../middleware/auth.middleware.js';
+import { CategoryModel } from '../models/category.model.js';
+import { UserModel } from '../models/user.model.js';
+import { CategoryService } from '../services/category.service.js';
+import { UserService } from '../services/user.service.js';
+
+@Resolver(() => CategoryModel)
+@UseMiddleware(IsAuth)
+export class CategoryResolver {
+  private categoryService = new CategoryService();
+  private userService = new UserService();
+
+  @Mutation(() => CategoryModel)
+  async createCategory(
+    @Arg('data', () => CreateCategoryInput) data: CreateCategoryInput,
+    @GraphqlUser() user: UserModel
+  ): Promise<CategoryModel> {
+    return this.categoryService.createCategory(data, user.id);
+  }
+
+  @FieldResolver(() => UserModel)
+  async user(@Root() category: CategoryModel): Promise<UserModel | null> {
+    return this.userService.findUserById(category.userId);
+  }
+}

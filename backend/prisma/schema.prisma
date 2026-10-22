@@ -12,6 +12,40 @@ datasource db {
   provider = "sqlite"
 }
 
+enum TransactionType {
+  income
+  expense
+}
+
+enum CategoryColor {
+  green
+  blue
+  purple
+  pink
+  red
+  orange
+  yellow
+}
+
+enum CategoryIcon {
+  business
+  car
+  heart_pulse
+  piggy_bank
+  cart
+  ticket
+  tool
+  utensils
+  paw
+  house
+  gift
+  dumbbell
+  book
+  baggage
+  mailbox
+  receipt
+}
+
 model User {
   id        String   @id @default(uuid())
   name      String
@@ -19,13 +53,14 @@ model User {
   password  String
   createdAt DateTime @default(now())
   transactions Transaction[]
+  categories Category[]
 
   @@map("users")
 }
 
 model Transaction {
   id          String   @id @default(uuid())
-  type        String
+  type        TransactionType
   description String
   date        DateTime
   amount      Float
@@ -36,4 +71,18 @@ model Transaction {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("transactions")
+}
+
+model Category {
+  id         String        @id @default(uuid())
+  title       String
+  description  String
+  color     CategoryColor
+  icon      CategoryIcon
+  createdAt DateTime      @default(now())
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("categories")
 }
