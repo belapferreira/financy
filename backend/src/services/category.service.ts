@@ -19,6 +19,14 @@ export class CategoryService {
     return category;
   }
 
+  async listCategories(userId: string) {
+    const categories = await prismaClient.category.findMany({
+      where: { userId },
+    });
+
+    return categories;
+  }
+
   async updateCategory(id: string, data: UpdateCategoryInput, userId: string) {
     const category = await prismaClient.category.findUnique({
       where: { id, userId },

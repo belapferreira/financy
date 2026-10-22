@@ -2,6 +2,7 @@ import {
   Arg,
   FieldResolver,
   Mutation,
+  Query,
   Resolver,
   Root,
   UseMiddleware,
@@ -30,6 +31,13 @@ export class CategoryResolver {
     @GraphqlUser() user: UserModel
   ): Promise<CategoryModel> {
     return this.categoryService.createCategory(data, user.id);
+  }
+
+  @Query(() => [CategoryModel])
+  async listCategories(
+    @GraphqlUser() user: UserModel
+  ): Promise<CategoryModel[]> {
+    return this.categoryService.listCategories(user.id);
   }
 
   @Mutation(() => CategoryModel)
