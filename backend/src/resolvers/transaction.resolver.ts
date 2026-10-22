@@ -41,6 +41,15 @@ export class TransactionResolver {
     return this.transactionService.updateTransaction(id, data, user.id);
   }
 
+  @Mutation(() => Boolean)
+  async deleteTransaction(
+    @Arg('id', () => String) id: string,
+    @GraphqlUser() user: UserModel
+  ): Promise<boolean> {
+    await this.transactionService.deleteTransaction(id, user.id);
+    return true;
+  }
+
   @FieldResolver(() => UserModel)
   async user(@Root() transaction: TransactionModel): Promise<UserModel | null> {
     return this.userService.findUserById(transaction.userId);

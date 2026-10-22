@@ -46,4 +46,20 @@ export class TransactionService {
 
     return updatedTransaction;
   }
+
+  async deleteTransaction(id: string, userId: string) {
+    const transaction = await prismaClient.transaction.findUnique({
+      where: { id, userId },
+    });
+
+    if (!transaction) {
+      throw new Error('Transaction not found');
+    }
+
+    await prismaClient.transaction.delete({
+      where: { id, userId },
+    });
+
+    return true;
+  }
 }
