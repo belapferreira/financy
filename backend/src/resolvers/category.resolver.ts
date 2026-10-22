@@ -7,7 +7,10 @@ import {
   UseMiddleware,
 } from 'type-graphql';
 
-import { CreateCategoryInput } from '../dtos/input/category.input.js';
+import {
+  CreateCategoryInput,
+  UpdateCategoryInput,
+} from '../dtos/input/category.input.js';
 import { GraphqlUser } from '../graphql/decorators/user.decorator.js';
 import { IsAuth } from '../middleware/auth.middleware.js';
 import { CategoryModel } from '../models/category.model.js';
@@ -27,6 +30,15 @@ export class CategoryResolver {
     @GraphqlUser() user: UserModel
   ): Promise<CategoryModel> {
     return this.categoryService.createCategory(data, user.id);
+  }
+
+  @Mutation(() => CategoryModel)
+  async updateCategory(
+    @Arg('id', () => String) id: string,
+    @Arg('data', () => UpdateCategoryInput) data: UpdateCategoryInput,
+    @GraphqlUser() user: UserModel
+  ): Promise<CategoryModel> {
+    return this.categoryService.updateCategory(id, data, user.id);
   }
 
   @FieldResolver(() => UserModel)

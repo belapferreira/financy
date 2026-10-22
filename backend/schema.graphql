@@ -82,6 +82,7 @@ type Mutation {
   deleteTransaction(id: String!): Boolean!
   login(data: LoginInput!): LoginOutput!
   register(data: RegisterInput!): RegisterOutput!
+  updateCategory(data: UpdateCategoryInput!, id: String!): CategoryModel!
   updateTransaction(data: UpdateTransactionInput!, id: String!): TransactionModel!
 }
 
@@ -118,6 +119,13 @@ type TransactionModel {
 enum TransactionType {
   expense
   income
+}
+
+input UpdateCategoryInput {
+  color: CategoryColor
+  description: String
+  icon: CategoryIcon
+  title: String
 }
 
 input UpdateTransactionInput {
