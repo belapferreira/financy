@@ -48,4 +48,20 @@ export class CategoryService {
 
     return updatedCategory;
   }
+
+  async deleteCategory(id: string, userId: string) {
+    const category = await prismaClient.category.findUnique({
+      where: { id, userId },
+    });
+
+    if (!category) {
+      throw new Error('Category not found');
+    }
+
+    await prismaClient.category.delete({
+      where: { id, userId },
+    });
+
+    return true;
+  }
 }

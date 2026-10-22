@@ -49,6 +49,15 @@ export class CategoryResolver {
     return this.categoryService.updateCategory(id, data, user.id);
   }
 
+  @Mutation(() => Boolean)
+  async deleteCategory(
+    @Arg('id', () => String) id: string,
+    @GraphqlUser() user: UserModel
+  ): Promise<boolean> {
+    await this.categoryService.deleteCategory(id, user.id);
+    return true;
+  }
+
   @FieldResolver(() => UserModel)
   async user(@Root() category: CategoryModel): Promise<UserModel | null> {
     return this.userService.findUserById(category.userId);
