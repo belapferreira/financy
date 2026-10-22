@@ -37,6 +37,7 @@ type Mutation {
 
 type Query {
   getUser(id: String!): UserModel!
+  listTransactions: [TransactionModel!]!
 }
 
 input RegisterInput {

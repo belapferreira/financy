@@ -20,6 +20,14 @@ export class TransactionService {
     return transaction;
   }
 
+  async listTransactions(userId: string) {
+    const transactions = await prismaClient.transaction.findMany({
+      where: { userId },
+    });
+
+    return transactions;
+  }
+
   async updateTransaction(
     id: string,
     data: UpdateTransactionInput,
