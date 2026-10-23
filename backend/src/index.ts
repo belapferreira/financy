@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 
 import { ApolloServer } from '@apollo/server';
+import { unwrapResolverError } from '@apollo/server/errors';
 import { expressMiddleware } from '@as-integrations/express5';
 import express from 'express';
 import { buildSchema } from 'type-graphql';
@@ -10,6 +11,7 @@ import { AuthResolver } from './resolvers/auth.resolver.js';
 import { CategoryResolver } from './resolvers/category.resolver.js';
 import { TransactionResolver } from './resolvers/transaction.resolver.js';
 import { UserResolver } from './resolvers/user.resolver.js';
+import { AppError } from './services/errors/app-errors.js';
 
 async function bootstrap() {
   const app = express();
@@ -27,6 +29,22 @@ async function bootstrap() {
 
   const server = new ApolloServer({
     schema,
+    formatError(formattedError, error) {
+      const originalError = unwrapResolverError(error);
+
+      if (originalError instanceof AppError) {
+        return {
+          ...formattedError,
+          message: originalError.message,
+          extensions: {
+            code: originalError.code,
+            name: originalError.name,
+          },
+        };
+      }
+
+      return formattedError;
+    },
   });
 
   await server.start();

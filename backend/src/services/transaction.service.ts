@@ -3,6 +3,7 @@ import {
   CreateTransactionInput,
   UpdateTransactionInput,
 } from '../dtos/input/transaction.input.js';
+import { ResourceNotFoundError } from './errors/resource-not-found.js';
 
 export class TransactionService {
   async createTransaction(data: CreateTransactionInput, userId: string) {
@@ -38,7 +39,7 @@ export class TransactionService {
     });
 
     if (!transaction) {
-      throw new Error('Transaction not found');
+      throw new ResourceNotFoundError('Transaction');
     }
 
     const updatedTransaction = await prismaClient.transaction.update({
@@ -61,7 +62,7 @@ export class TransactionService {
     });
 
     if (!transaction) {
-      throw new Error('Transaction not found');
+      throw new ResourceNotFoundError('Transaction');
     }
 
     await prismaClient.transaction.delete({

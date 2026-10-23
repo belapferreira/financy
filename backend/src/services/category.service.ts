@@ -3,6 +3,7 @@ import {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from '../dtos/input/category.input.js';
+import { ResourceNotFoundError } from './errors/resource-not-found.js';
 
 export class CategoryService {
   async createCategory(data: CreateCategoryInput, userId: string) {
@@ -33,7 +34,7 @@ export class CategoryService {
     });
 
     if (!category) {
-      throw new Error('Category not found');
+      throw new ResourceNotFoundError('Category');
     }
 
     const updatedCategory = await prismaClient.category.update({
@@ -55,7 +56,7 @@ export class CategoryService {
     });
 
     if (!category) {
-      throw new Error('Category not found');
+      throw new ResourceNotFoundError('Category');
     }
 
     await prismaClient.category.delete({

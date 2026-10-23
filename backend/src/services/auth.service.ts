@@ -3,6 +3,8 @@ import { LoginInput, RegisterInput } from '../dtos/input/auth.input.js';
 import { UserModel } from '../models/user.model.js';
 import { comparePassword, hashPassword } from '../utils/hash.js';
 import { signJwt } from '../utils/jwt.js';
+import { InvalidCredentialsError } from './errors/invalid-credentials.js';
+import { ResourceAlreadyExistError } from './errors/resource-already-esxists.js';
 
 export class AuthService {
   async register(data: RegisterInput) {
@@ -11,7 +13,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new Error('User already exists');
+      throw new ResourceAlreadyExistError('User');
     }
 
     const hashedPassword = await hashPassword(data.password);
@@ -33,13 +35,13 @@ export class AuthService {
     });
 
     if (!existingUser) {
-      throw new Error('User not found');
+      throw new InvalidCredentialsError();
     }
 
     const compare = await comparePassword(data.password, existingUser.password);
 
     if (!compare) {
-      throw new Error('Invalid password');
+      throw new InvalidCredentialsError();
     }
 
     return this.generateTokens(existingUser);

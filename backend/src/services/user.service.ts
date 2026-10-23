@@ -1,5 +1,6 @@
 import { prismaClient } from '../../prisma/prisma.js';
 import { UserModel } from '../models/user.model.js';
+import { ResourceNotFoundError } from './errors/resource-not-found.js';
 
 export class UserService {
   async findUserById(id: string): Promise<UserModel | null> {
@@ -8,7 +9,7 @@ export class UserService {
     });
 
     if (!user) {
-      throw new Error('User not found');
+      throw new ResourceNotFoundError('User');
     }
 
     return user;
