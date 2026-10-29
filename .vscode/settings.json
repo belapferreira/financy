@@ -47,5 +47,9 @@
       "source.fixAll.eslint": "explicit",
       "source.removeUnusedImports": "explicit"
     }
+  },
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma",
+    "editor.formatOnSave": true
   }
 }
