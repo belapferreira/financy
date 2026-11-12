@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 
+import { CategoriesPage } from './pages/categories';
 import { DashboardPage } from './pages/dashboard';
 import { LoginPage } from './pages/login';
 import { RegisterPage } from './pages/register';
@@ -14,6 +15,7 @@ export const AppRoutes = () => {
       <Route path="/dashboard" element={<DashboardPage />} />
 
       <Route path="/transactions" element={<TransactionsPage />} />
+      <Route path="/categories" element={<CategoriesPage />} />
     </Routes>
   );
 };

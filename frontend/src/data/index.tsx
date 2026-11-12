@@ -1,9 +1,11 @@
 import {
+  ArrowUpDownIcon,
   BriefcaseIcon,
   CarFrontIcon,
   CircleArrowDownIcon,
   CircleArrowUpIcon,
   ShoppingCartIcon,
+  TagIcon,
   TicketIcon,
   UtensilsIcon,
   WalletIcon,
@@ -111,30 +113,35 @@ const categoriesValues = {
   payment: {
     slug: 'payment',
     title: 'Pagamento',
+    description: 'Recebimento de pagamento',
     color: 'green',
     icon: BriefcaseIcon,
   },
   food: {
     slug: 'food',
     title: 'Alimentação',
+    description: 'Despesas com alimentação',
     color: 'blue',
     icon: UtensilsIcon,
   },
   transport: {
     slug: 'transport',
     title: 'Transporte',
+    description: 'Despesas com transporte',
     color: 'purple',
     icon: CarFrontIcon,
   },
   entertainment: {
     slug: 'entertainment',
     title: 'Entretenimento',
+    description: 'Despesas com entretenimento',
     color: 'pink',
     icon: TicketIcon,
   },
   shopping: {
     slug: 'shopping',
     title: 'Compras',
+    description: 'Despesas com compras',
     color: 'orange',
     icon: ShoppingCartIcon,
   },
@@ -163,7 +170,37 @@ export const categories = [
   },
   {
     categoriesValues: categoriesValues.shopping,
-    count: 1,
+    count: 2,
     totalAmount: 80.0,
+  },
+];
+
+export const categoriesSummary = [
+  {
+    slug: 'total-categories',
+    title: 'Saldo de categorias',
+    icon: {
+      component: TagIcon,
+      className: 'text-gray-700 size-8 pt-2',
+    },
+    value: 8,
+  },
+  {
+    slug: 'total-transactions',
+    title: 'Total de transações',
+    icon: {
+      component: ArrowUpDownIcon,
+      className: 'text-purple-base size-8 pt-2',
+    },
+    value: 27,
+  },
+  {
+    slug: 'most-used-category',
+    title: 'Categoria mais utilizada',
+    icon: {
+      component: UtensilsIcon,
+      className: 'text-blue-base size-8 pt-2',
+    },
+    value: 'Alimentação',
   },
 ];
