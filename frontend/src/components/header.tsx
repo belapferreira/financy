@@ -57,10 +57,12 @@ export const Header = () => {
           </ul>
         </nav>
 
-        <Avatar>
-          <AvatarImage src="https://github.com/belapferreira.png" />
-          <AvatarFallback>BF</AvatarFallback>
-        </Avatar>
+        <Link to="/profile" className="flex items-center gap-2">
+          <Avatar size="lg">
+            <AvatarImage src="https://github.com/belapferreira.png" />
+            <AvatarFallback>BF</AvatarFallback>
+          </Avatar>
+        </Link>
       </div>
     </header>
   );
