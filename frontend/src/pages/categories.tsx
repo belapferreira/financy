@@ -63,7 +63,7 @@ export const CategoriesPage = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
           {categories.map(({ categoriesValues, count }) => (
             <Card key={categoriesValues.slug} className="p-0">
-              <CardContent className="flex flex-col gap-4 p-6">
+              <CardContent className="flex flex-col gap-5 p-6">
                 <div className="flex items-center justify-between">
                   <Tile
                     icon={categoriesValues.icon}
@@ -84,7 +84,7 @@ export const CategoriesPage = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-col">
+                <div className="flex flex-col pb-5">
                   <span className="text-foreground font-semibold">
                     {categoriesValues.title}
                   </span>
