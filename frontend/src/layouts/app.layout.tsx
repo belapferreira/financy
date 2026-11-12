@@ -6,9 +6,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
     <>
       <Toaster position="top-right" />
 
-      <main className="flex min-h-screen flex-col bg-background px-5">
-        {children}
-      </main>
+      <div className="flex min-h-screen flex-col bg-background">{children}</div>
     </>
   );
 };
