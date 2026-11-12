@@ -1,0 +1,160 @@
+import {
+  ChevronRightIcon,
+  CircleArrowDownIcon,
+  CircleArrowUpIcon,
+  PlusIcon,
+} from 'lucide-react';
+
+import { Badge } from '@/components/badge';
+import { Tile } from '@/components/tile';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { colors } from '@/constants';
+import { categories, summary, transactions } from '@/data';
+import { AuthLayout } from '@/layouts/auth.layout';
+import { cn } from '@/utils/cn';
+import { formatAmountMonetary } from '@/utils/format-amount-monetary';
+import { formatDate } from '@/utils/format-date';
+
+export const DashboardPage = () => {
+  return (
+    <AuthLayout>
+      <div className="max-w-7xl grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+        {/* Summary cards*/}
+        {summary.map(
+          (
+            { slug, title, icon: { component: Icon, className }, value },
+            index
+          ) => (
+            <Card
+              key={slug}
+              className={cn(
+                'w-full p-6',
+                index === 0 && 'md:col-span-2 lg:col-span-1'
+              )}
+            >
+              <CardContent className="flex flex-col gap-4">
+                <div className="flex items-center gap-3">
+                  <Icon className={className} />
+                  <span className="text-muted-foreground text-xs uppercase">
+                    {title}
+                  </span>
+                </div>
+
+                <span className="text-foreground text-[1.75rem] font-bold">
+                  {formatAmountMonetary(value)}
+                </span>
+              </CardContent>
+            </Card>
+          )
+        )}
+
+        {/* Content */}
+
+        {/* Transactions*/}
+        <Card className="w-full lg:col-span-2 p-0 gap-0">
+          <CardHeader className="flex items-center justify-between pl-6 pr-2 py-5 border-b">
+            <CardTitle className="text-xs text-muted-foreground font-medium uppercase">
+              Transações recentes
+            </CardTitle>
+
+            <Button variant="link">
+              Ver todas <ChevronRightIcon />
+            </Button>
+          </CardHeader>
+
+          <CardContent className="p-0">
+            {transactions.map(transaction => (
+              <div className="flex items-center justify-between flex-wrap gap-6 px-6 py-4 border-b last:border-b-0">
+                {/* Left */}
+                <div className="flex items-center gap-4">
+                  {/* Tile */}
+                  <Tile
+                    icon={transaction.category.icon}
+                    color={transaction.category.color as keyof typeof colors}
+                  />
+
+                  {/* Description */}
+                  <div className="flex flex-col">
+                    <span className="text-foreground font-medium">
+                      {transaction.description}
+                    </span>
+                    <span className="text-muted-foreground text-sm">
+                      {formatDate(transaction.date)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Right */}
+                <div className="flex items-center gap-6">
+                  <span className="flex items-center justify-center w-44">
+                    <Badge
+                      title={transaction.category.title}
+                      color={transaction.category.color as keyof typeof colors}
+                    />
+                  </span>
+
+                  <div className="flex items-center justify-end gap-2 w-44">
+                    {transaction.type === 'income' ? '+ ' : '- '}
+                    <span className="text-sm text-foreground font-semibold">
+                      {formatAmountMonetary(transaction.amount)}
+                    </span>
+
+                    {transaction.type === 'income' ? (
+                      <CircleArrowUpIcon className="text-brand-base size-4" />
+                    ) : (
+                      <CircleArrowDownIcon className="text-red-base size-4" />
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            <div className="flex items-center justify-center px-6 py-5">
+              <Button variant="link">
+                <PlusIcon /> Nova transação
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Categories */}
+        <Card className="w-full p-0 gap-0 h-fit">
+          <CardHeader className="flex items-center justify-between pl-6 pr-2 py-5 border-b">
+            <CardTitle className="text-xs text-muted-foreground font-medium uppercase">
+              Categorias
+            </CardTitle>
+
+            <Button variant="link">
+              Gerenciar <ChevronRightIcon />
+            </Button>
+          </CardHeader>
+
+          <CardContent className="flex flex-col gap-5 p-6">
+            {categories.map(category => (
+              <div
+                className="flex items-center justify-between"
+                key={category.categoriesValues.slug}
+              >
+                <Badge
+                  title={category.categoriesValues.title}
+                  color={category.categoriesValues.color as keyof typeof colors}
+                />
+
+                <div className="flex items-center gap-4">
+                  <span className="text-sm text-muted-foreground">
+                    {category.count} {category.count === 1 ? 'item' : 'itens'}
+                  </span>
+
+                  <span className="text-sm text-foreground font-bold">
+                    {formatAmountMonetary(category.totalAmount)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </AuthLayout>
+  );
+};

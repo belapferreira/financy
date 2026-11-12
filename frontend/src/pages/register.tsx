@@ -20,7 +20,7 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center gap-6 py-12">
+    <main className="flex flex-col items-center justify-center gap-6 py-12 px-5">
       <img src={financyLogo} alt="Financy" width={134} height={32} />
 
       <Card className="w-full max-w-md p-6">
@@ -88,6 +88,6 @@ export const RegisterPage = () => {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 };
