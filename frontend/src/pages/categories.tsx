@@ -2,6 +2,7 @@ import { cn } from 'cn';
 import { PlusIcon, SquarePenIcon, TrashIcon } from 'lucide-react';
 
 import { Badge } from '@/components/badge';
+import { NewCategoryDialog } from '@/components/new-category.dialog';
 import { Tile } from '@/components/tile';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,10 +23,12 @@ export const CategoriesPage = () => {
             </p>
           </div>
 
-          <Button size="sm">
-            <PlusIcon />
-            Nova categoria
-          </Button>
+          <NewCategoryDialog>
+            <Button size="sm">
+              <PlusIcon />
+              Nova categoria
+            </Button>
+          </NewCategoryDialog>
         </div>
 
         {/* Summary cards*/}

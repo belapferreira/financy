@@ -3,6 +3,7 @@ import { PlusIcon, SquarePenIcon, TrashIcon } from 'lucide-react';
 import { Badge } from '@/components/badge';
 import { Field } from '@/components/form/field';
 import { Input } from '@/components/form/input';
+import { NewTransactionDialog } from '@/components/new-transaction.dialog';
 import { Tile } from '@/components/tile';
 import { TransactionType } from '@/components/transaction-type';
 import { TransactionValue } from '@/components/transaction-value';
@@ -43,10 +44,12 @@ export const TransactionsPage = () => {
             </p>
           </div>
 
-          <Button size="sm">
-            <PlusIcon />
-            Nova transação
-          </Button>
+          <NewTransactionDialog>
+            <Button size="sm">
+              <PlusIcon />
+              Nova transação
+            </Button>
+          </NewTransactionDialog>
         </div>
 
         {/* Filters */}
