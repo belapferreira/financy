@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 
 import { Badge } from '@/components/badge';
+import { NewTransactionDialog } from '@/components/new-transaction.dialog';
 import { Tile } from '@/components/tile';
 import { TransactionValue } from '@/components/transaction-value';
 import { Button } from '@/components/ui/button';
@@ -112,9 +113,11 @@ export const DashboardPage = () => {
             ))}
 
             <div className="flex items-center justify-center px-6 py-5">
-              <Button variant="link">
-                <PlusIcon /> Nova transação
-              </Button>
+              <NewTransactionDialog>
+                <Button variant="link">
+                  <PlusIcon /> Nova transação
+                </Button>
+              </NewTransactionDialog>
             </div>
           </CardContent>
         </Card>
