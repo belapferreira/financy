@@ -16,21 +16,21 @@ enum CategoryColor {
 
 """The icon of the category"""
 enum CategoryIcon {
-  baggage
-  book
-  business
-  car
-  cart
+  baggage_claim
+  book_open
+  briefcase_business
+  car_front
   dumbbell
   gift
   heart_pulse
   house
   mailbox
-  paw
+  paw_print
   piggy_bank
-  receipt
+  receipt_text
+  shopping_cart
   ticket
-  tool
+  tool_case
   utensils
 }
 
@@ -41,6 +41,7 @@ type CategoryModel {
   icon: String!
   id: ID!
   title: String!
+  transactionsCount: Float!
   user: UserModel
   userId: String!
 }

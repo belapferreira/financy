@@ -28,22 +28,22 @@ enum CategoryColor {
 }
 
 enum CategoryIcon {
-  business
-  car
+  briefcase_business
+  car_front
   heart_pulse
   piggy_bank
-  cart
+  shopping_cart
   ticket
-  tool
+  tool_case
   utensils
-  paw
+  paw_print
   house
   gift
   dumbbell
-  book
-  baggage
+  book_open
+  baggage_claim
   mailbox
-  receipt
+  receipt_text
 }
 
 model User {
