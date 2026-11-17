@@ -2,20 +2,29 @@ import { cn } from 'cn';
 import { Link, useLocation } from 'react-router-dom';
 
 import financyLogo from '@/assets/financy-horizontal-logo.svg';
+import { useAuthStore } from '@/stores/auth';
 
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Avatar, AvatarFallback } from './ui/avatar';
 
 export const Header = () => {
   const location = useLocation();
+  const user = useAuthStore(state => state.user);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
-  const isDashboardPage = location.pathname === '/dashboard';
+  const isDashboardPage = location.pathname === '/';
   const isTransactionsPage = location.pathname === '/transactions';
   const isCategoriesPage = location.pathname === '/categories';
+
+  const avatarFallback = user?.name?.charAt(0).toUpperCase();
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <header className="flex items-center py-4 bg-white border-b px-5">
       <div className="flex items-center justify-between w-full max-w-7xl mx-auto">
-        <Link to="/dashboard">
+        <Link to="/">
           <img src={financyLogo} alt="Financy" width={100} height={24} />
         </Link>
 
@@ -23,7 +32,7 @@ export const Header = () => {
           <ul className="flex items-center gap-5 text-sm text-muted-foreground">
             <li>
               <Link
-                to="/dashboard"
+                to="/"
                 className={cn(
                   !isDashboardPage && 'hover:text-secondary-foreground',
                   isDashboardPage && 'font-semibold text-brand-base'
@@ -61,8 +70,7 @@ export const Header = () => {
 
         <Link to="/profile" className="flex items-center gap-2">
           <Avatar size="lg">
-            <AvatarImage src="https://github.com/belapferreira.png" />
-            <AvatarFallback>BF</AvatarFallback>
+            <AvatarFallback>{avatarFallback}</AvatarFallback>
           </Avatar>
         </Link>
       </div>
