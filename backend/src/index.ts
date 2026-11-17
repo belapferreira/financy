@@ -3,6 +3,7 @@ import 'reflect-metadata';
 import { ApolloServer } from '@apollo/server';
 import { unwrapResolverError } from '@apollo/server/errors';
 import { expressMiddleware } from '@as-integrations/express5';
+import cors from 'cors';
 import express from 'express';
 import { buildSchema } from 'type-graphql';
 
@@ -51,6 +52,9 @@ async function bootstrap() {
 
   app.use(
     '/graphql',
+    cors({
+      origin: 'http://localhost:5173',
+    }),
     express.json(),
     expressMiddleware(server, {
       context: buildContext,
