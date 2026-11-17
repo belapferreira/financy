@@ -1,4 +1,15 @@
-import { LockIcon, LogInIcon, MailIcon, UserRoundIcon } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  LoaderCircleIcon,
+  LockIcon,
+  LogInIcon,
+  MailIcon,
+  UserRoundIcon,
+} from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import z from 'zod';
 
 import financyLogo from '@/assets/financy-horizontal-logo.svg';
 import { Field } from '@/components/form/field';
@@ -11,12 +22,48 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useAuthStore } from '@/stores/auth';
+
+const schema = z.object({
+  name: z.string().min(3, { message: 'Nome deve ter no mínimo 3 caracteres' }),
+  email: z.string().email({ message: 'Email inválido' }),
+  password: z
+    .string()
+    .min(6, { message: 'Senha deve ter no mínimo 6 caracteres' }),
+});
+
+type FormData = z.infer<typeof schema>;
 
 export const RegisterPage = () => {
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    // Handle form submission logic here
-    console.log('Form submitted', event.currentTarget);
+  const navigate = useNavigate();
+  const signUp = useAuthStore(state => state.signUp);
+
+  const form = useForm({
+    mode: 'onSubmit',
+    resolver: zodResolver(schema),
+  });
+
+  const { handleSubmit, register, formState } = form;
+
+  const onSubmit = async (data: FormData) => {
+    try {
+      const registered = await signUp({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      });
+
+      if (registered) {
+        toast.success('Conta criada com sucesso!');
+        navigate('/');
+      }
+    } catch {
+      toast.error('Erro ao criar conta');
+    }
+  };
+
+  const handleLogin = () => {
+    navigate('/login');
   };
 
   return (
@@ -35,23 +82,34 @@ export const RegisterPage = () => {
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <Field label="Nome completo" required>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-4"
+          >
+            <Field
+              label="Nome completo"
+              required
+              error={formState.errors.name?.message}
+            >
               <Input
                 id="name"
                 placeholder="Seu nome completo"
-                required
                 icon={<UserRoundIcon />}
+                {...register('name')}
               />
             </Field>
 
-            <Field label="Email" required>
+            <Field
+              label="Email"
+              required
+              error={formState.errors.email?.message}
+            >
               <Input
                 id="email"
                 type="email"
                 placeholder="mail@exemplo.com"
-                required
                 icon={<MailIcon />}
+                {...register('email')}
               />
             </Field>
 
@@ -59,18 +117,27 @@ export const RegisterPage = () => {
               label="Senha"
               description="A senha deve ter no mínimo 8 caracteres"
               required
+              error={formState.errors.password?.message}
             >
               <Input
                 id="password"
                 type="password"
                 placeholder="Digite sua senha"
-                required
                 icon={<LockIcon />}
+                {...register('password')}
               />
             </Field>
 
-            <Button type="submit" className="w-full mt-2">
-              Cadastrar
+            <Button
+              type="submit"
+              disabled={formState.isSubmitting}
+              className="w-full mt-2"
+            >
+              {formState.isSubmitting ? (
+                <LoaderCircleIcon className="animate-spin" />
+              ) : (
+                'Cadastrar'
+              )}
             </Button>
 
             <div className="flex items-center justify-center gap-2 py-2">
@@ -81,7 +148,7 @@ export const RegisterPage = () => {
 
             <span className="text-gray-600">Já tem uma conta?</span>
 
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" onClick={handleLogin}>
               <LogInIcon />
               Fazer login
             </Button>

@@ -1,4 +1,14 @@
-import { LockIcon, MailIcon, UserRoundPlusIcon } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  LoaderCircleIcon,
+  LockIcon,
+  MailIcon,
+  UserRoundPlusIcon,
+} from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { z } from 'zod';
 
 import financyLogo from '@/assets/financy-horizontal-logo.svg';
 import { Checkbox } from '@/components/form/checkbox';
@@ -12,12 +22,51 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { useAuthStore } from '@/stores/auth';
+
+const schema = z.object({
+  email: z.string().email({ message: 'Email inválido' }),
+  password: z
+    .string()
+    .min(6, { message: 'Senha deve ter no mínimo 6 caracteres' }),
+});
+
+type FormData = z.infer<typeof schema>;
 
 export const LoginPage = () => {
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    // Handle form submission logic here
-    console.log('Form submitted', event.currentTarget);
+  const navigate = useNavigate();
+  const login = useAuthStore(state => state.login);
+
+  const form = useForm({
+    mode: 'onSubmit',
+    resolver: zodResolver(schema),
+  });
+
+  const { handleSubmit, register, formState } = form;
+
+  const onSubmit = async (data: FormData) => {
+    try {
+      const registered = await login({
+        email: data.email,
+        password: data.password,
+      });
+
+      if (registered) {
+        toast.success('Autenticação feita com sucesso!');
+        navigate('/');
+      }
+    } catch {
+      toast.error('Erro ao acessar a conta');
+    }
+  };
+
+  const handleCreateAccount = () => {
+    navigate('/register');
   };
 
   return (
@@ -34,35 +83,62 @@ export const LoginPage = () => {
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <Field label="Email" required>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-4"
+          >
+            <Field
+              label="Email"
+              required
+              error={formState.errors.email?.message}
+            >
               <Input
                 id="email"
                 type="email"
                 placeholder="mail@exemplo.com"
-                required
                 icon={<MailIcon />}
+                {...register('email')}
               />
             </Field>
 
-            <Field label="Senha" required>
+            <Field
+              label="Senha"
+              required
+              error={formState.errors.password?.message}
+            >
               <Input
                 id="password"
                 type="password"
                 placeholder="Digite sua senha"
-                required
                 icon={<LockIcon />}
+                {...register('password')}
               />
             </Field>
 
-            <div className="flex items-center justify-between">
-              <Checkbox label="Lembrar-me" />
+            <Tooltip>
+              <TooltipTrigger render={props => <div {...props} />}>
+                <div className="flex items-center justify-between pointer-events-none opacity-50">
+                  <Checkbox label="Lembrar-me" />
 
-              <Button variant="link">Recuperar Senha</Button>
-            </div>
+                  <Button variant="link">Recuperar Senha</Button>
+                </div>
+              </TooltipTrigger>
 
-            <Button type="submit" className="w-full mt-2">
-              Entrar
+              <TooltipContent>
+                <p>Disponível em breve...</p>
+              </TooltipContent>
+            </Tooltip>
+
+            <Button
+              type="submit"
+              disabled={formState.isSubmitting}
+              className="w-full mt-2"
+            >
+              {formState.isSubmitting ? (
+                <LoaderCircleIcon className="animate-spin" />
+              ) : (
+                'Entrar'
+              )}
             </Button>
 
             <div className="flex items-center justify-center gap-2 py-2">
@@ -73,7 +149,11 @@ export const LoginPage = () => {
 
             <span className="text-gray-600">Ainda não tem uma conta?</span>
 
-            <Button variant="outline" className="w-full">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={handleCreateAccount}
+            >
               <UserRoundPlusIcon />
               Criar Conta
             </Button>
