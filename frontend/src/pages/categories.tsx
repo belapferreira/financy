@@ -1,16 +1,69 @@
+import { useMutation, useQuery } from '@apollo/client/react';
 import { cn } from 'cn';
 import { PlusIcon, SquarePenIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
+import type { Category } from '@/@types';
 import { Badge } from '@/components/badge';
-import { NewCategoryDialog } from '@/components/new-category.dialog';
+import { CategoryDialog } from '@/components/dialogs/category.dialog';
 import { Tile } from '@/components/tile';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { colors } from '@/constants';
-import { categories, categoriesSummary } from '@/data';
 import { AuthLayout } from '@/layouts/auth.layout';
+import { DELETE_CATEGORY } from '@/lib/graphql/mutations/categories';
+import { LIST_CATEGORIES } from '@/lib/graphql/queries/categories';
+import { getCategoryIcon } from '@/utils/get-category-icon';
+import { mountCategoriesSummary } from '@/utils/mountCategoriesSummary';
 
 export const CategoriesPage = () => {
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    null
+  );
+
+  const { data, loading, refetch } = useQuery<{ listCategories: Category[] }>(
+    LIST_CATEGORIES
+  );
+
+  const [deleteCategory, { loading: loadingDelete }] = useMutation(
+    DELETE_CATEGORY,
+    {
+      onCompleted: () => {
+        refetch();
+        toast.success('Categoria deletada com sucesso');
+      },
+      onError: () => {
+        toast.error('Erro ao deletar categoria');
+      },
+    }
+  );
+
+  const categories = data?.listCategories || [];
+  const { categoriesSummary } = mountCategoriesSummary(categories);
+
+  const handleEditCategory = (category: Category) => {
+    setSelectedCategory(category);
+    setOpenDialog(true);
+  };
+
+  const handleOpenChange = (open: boolean) => {
+    setOpenDialog(open);
+
+    if (!open) {
+      setSelectedCategory(null);
+    }
+  };
+
+  const handleComplete = () => {
+    refetch();
+  };
+
+  const handleDeleteCategory = (id: string) => {
+    deleteCategory({ variables: { id } });
+  };
+
   return (
     <AuthLayout>
       <div className="max-w-7xl flex flex-col gap-8 w-full">
@@ -23,12 +76,17 @@ export const CategoriesPage = () => {
             </p>
           </div>
 
-          <NewCategoryDialog>
-            <Button size="sm">
+          <CategoryDialog
+            open={openDialog}
+            onOpenChange={handleOpenChange}
+            onComplete={handleComplete}
+            category={selectedCategory}
+          >
+            <Button size="sm" disabled={loading || loadingDelete}>
               <PlusIcon />
               Nova categoria
             </Button>
-          </NewCategoryDialog>
+          </CategoryDialog>
         </div>
 
         {/* Summary cards*/}
@@ -64,51 +122,67 @@ export const CategoriesPage = () => {
 
         {/* Categories list */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
-          {categories.map(({ categoriesValues, count }) => (
-            <Card key={categoriesValues.slug} className="p-0">
-              <CardContent className="flex flex-col gap-5 p-6">
-                <div className="flex items-center justify-between">
-                  <Tile
-                    icon={categoriesValues.icon}
-                    color={categoriesValues.color as keyof typeof colors}
-                  />
+          {categories.map(
+            ({ id, color, icon, title, description, transactionsCount }) => (
+              <Card key={id} className="p-0">
+                <CardContent className="flex flex-col gap-5 p-6">
+                  <div className="flex items-center justify-between">
+                    <Tile
+                      icon={getCategoryIcon(icon)}
+                      color={color as keyof typeof colors}
+                    />
 
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="text-destructive"
-                    >
-                      <TrashIcon />
-                    </Button>
-                    <Button variant="outline" size="icon">
-                      <SquarePenIcon />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        disabled={loadingDelete}
+                        onClick={() => handleDeleteCategory(id)}
+                        className="text-destructive"
+                      >
+                        <TrashIcon />
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() =>
+                          handleEditCategory({
+                            id,
+                            color,
+                            icon,
+                            title,
+                            description,
+                            transactionsCount,
+                          })
+                        }
+                      >
+                        <SquarePenIcon />
+                      </Button>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex flex-col pb-5">
-                  <span className="text-foreground font-semibold">
-                    {categoriesValues.title}
-                  </span>
-                  <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
-                    {categoriesValues.description}
-                  </span>
-                </div>
+                  <div className="flex flex-col pb-5">
+                    <span className="text-foreground font-semibold">
+                      {title}
+                    </span>
+                    <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
+                      {description}
+                    </span>
+                  </div>
 
-                <div className="flex items-center justify-between gap-2 w-full">
-                  <Badge
-                    title={categoriesValues.title}
-                    color={categoriesValues.color as keyof typeof colors}
-                  />
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <Badge title={title} color={color as keyof typeof colors} />
 
-                  <span className="text-muted-foreground text-sm">
-                    {count} {count === 1 ? 'item' : 'itens'}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                    <span className="text-muted-foreground text-sm">
+                      {transactionsCount}{' '}
+                      {transactionsCount > 1 ? 'itens' : 'item'}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          )}
         </div>
       </div>
     </AuthLayout>

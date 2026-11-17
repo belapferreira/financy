@@ -72,7 +72,12 @@ const colorKeys = Object.keys(colors) as (keyof typeof colors)[];
 
 export const categoriesColors = colorKeys
   .filter(color => color !== 'gray')
-  .map(color => colors[color]);
+  .map(color => {
+    return {
+      color,
+      ...colors[color],
+    };
+  });
 
 export const icons = [
   {

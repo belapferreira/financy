@@ -31,3 +31,12 @@ export interface LoginResponse {
     user: User;
   };
 }
+
+export interface Category {
+  id: string;
+  title: string;
+  description?: string;
+  icon: string;
+  color: string;
+  transactionsCount: number;
+}
