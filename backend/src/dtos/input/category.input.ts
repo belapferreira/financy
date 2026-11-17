@@ -16,22 +16,22 @@ registerEnumType(CategoryColor, {
 });
 
 export enum CategoryIcon {
-  business = 'business',
-  car = 'car',
+  briefcase_business = 'briefcase_business',
+  car_front = 'car_front',
   heart_pulse = 'heart_pulse',
   piggy_bank = 'piggy_bank',
-  cart = 'cart',
+  shopping_cart = 'shopping_cart',
   ticket = 'ticket',
-  tool = 'tool',
+  tool_case = 'tool_case',
   utensils = 'utensils',
-  paw = 'paw',
+  paw_print = 'paw_print',
   house = 'house',
   gift = 'gift',
   dumbbell = 'dumbbell',
-  book = 'book',
-  baggage = 'baggage',
+  book_open = 'book_open',
+  baggage_claim = 'baggage_claim',
   mailbox = 'mailbox',
-  receipt = 'receipt',
+  receipt_text = 'receipt_text',
 }
 
 registerEnumType(CategoryIcon, {

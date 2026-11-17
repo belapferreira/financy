@@ -21,11 +21,27 @@ export class CategoryService {
   }
 
   async listCategories(userId: string) {
-    const categories = await prismaClient.category.findMany({
-      where: { userId },
-    });
+    const [categories, counts] = await Promise.all([
+      prismaClient.category.findMany({
+        where: { userId },
+      }),
+      prismaClient.transaction.groupBy({
+        by: ['category'],
+        where: { userId },
+        _count: { _all: true },
+      }),
+    ]);
 
-    return categories;
+    const countsByCategory = new Map(
+      counts.map(count => [count.category, count._count._all])
+    );
+
+    const categoriesWithCounts = categories.map(category => ({
+      ...category,
+      transactionsCount: countsByCategory.get(category.id) || 0,
+    }));
+
+    return categoriesWithCounts;
   }
 
   async updateCategory(id: string, data: UpdateCategoryInput, userId: string) {

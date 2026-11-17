@@ -19,6 +19,9 @@ export class CategoryModel {
   @Field(() => String)
   color!: string;
 
+  @Field(() => Number)
+  transactionsCount!: number;
+
   @Field(() => UserModel, { nullable: true })
   user?: UserModel;
 
