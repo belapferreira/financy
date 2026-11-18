@@ -10,9 +10,16 @@ export const mountCategoriesSummary = (categories: Category[]) => {
     0
   );
 
+  const categoriesAmount = categories.length;
+
   const mostUsedCategory = categories.reduce((prev, current) => {
     return prev.transactionsCount > current.transactionsCount ? prev : current;
   }, categories[0]);
+
+  const mostUsedCategoryTitle =
+    mostUsedCategory?.transactionsCount > 0
+      ? 'Categoria mais utilizada'
+      : 'Categoria em destaque';
 
   const categoriesSummary = [
     {
@@ -22,7 +29,8 @@ export const mountCategoriesSummary = (categories: Category[]) => {
         component: TagIcon,
         className: 'text-gray-700 size-8 pt-2',
       },
-      value: categories.length,
+      value: categoriesAmount,
+      visible: true,
     },
     {
       slug: 'total-transactions',
@@ -32,18 +40,18 @@ export const mountCategoriesSummary = (categories: Category[]) => {
         className: 'text-purple-base size-8 pt-2',
       },
       value: transactionsTotalCount,
+      visible: true,
     },
     {
       slug: 'most-used-category',
       title:
-        mostUsedCategory?.transactionsCount > 0
-          ? 'Categoria mais utilizada'
-          : 'Categoria em destaque',
+        categoriesAmount > 0 ? mostUsedCategoryTitle : 'Aguardando categorias',
       icon: {
         component: getCategoryIcon(mostUsedCategory?.icon || 'tag'),
         className: 'text-blue-base size-8 pt-2',
       },
-      value: mostUsedCategory?.title || 'Nenhuma',
+      value: mostUsedCategory?.title || 'Sem categorias',
+      visible: !!categoriesAmount,
     },
   ];
 

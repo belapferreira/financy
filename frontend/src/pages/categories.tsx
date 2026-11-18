@@ -1,6 +1,11 @@
 import { useMutation, useQuery } from '@apollo/client/react';
 import { cn } from 'cn';
-import { PlusIcon, SquarePenIcon, TrashIcon } from 'lucide-react';
+import {
+  PlusIcon,
+  SquareDashedPlusIcon,
+  SquarePenIcon,
+  TrashIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -15,7 +20,7 @@ import { AuthLayout } from '@/layouts/auth.layout';
 import { DELETE_CATEGORY } from '@/lib/graphql/mutations/categories';
 import { LIST_CATEGORIES } from '@/lib/graphql/queries/categories';
 import { getCategoryIcon } from '@/utils/get-category-icon';
-import { mountCategoriesSummary } from '@/utils/mountCategoriesSummary';
+import { mountCategoriesSummary } from '@/utils/mount-categories-summary';
 
 export const CategoriesPage = () => {
   const [openDialog, setOpenDialog] = useState(false);
@@ -93,13 +98,20 @@ export const CategoriesPage = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
           {categoriesSummary.map(
             (
-              { slug, title, icon: { component: Icon, className }, value },
+              {
+                slug,
+                title,
+                icon: { component: Icon, className },
+                value,
+                visible,
+              },
               index
             ) => (
               <Card
                 key={slug}
                 className={cn(
                   'w-full p-6',
+                  !visible && 'hidden',
                   index === 0 && 'md:col-span-2 lg:col-span-1'
                 )}
               >
@@ -121,69 +133,82 @@ export const CategoriesPage = () => {
         </div>
 
         {/* Categories list */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
-          {categories.map(
-            ({ id, color, icon, title, description, transactionsCount }) => (
-              <Card key={id} className="p-0">
-                <CardContent className="flex flex-col gap-5 p-6">
-                  <div className="flex items-center justify-between">
-                    <Tile
-                      icon={getCategoryIcon(icon)}
-                      color={color as keyof typeof colors}
-                    />
+        {categories.length ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+            {categories.map(
+              ({ id, color, icon, title, description, transactionsCount }) => (
+                <Card key={id} className="p-0">
+                  <CardContent className="flex flex-col gap-5 p-6">
+                    <div className="flex items-center justify-between">
+                      <Tile
+                        icon={getCategoryIcon(icon)}
+                        color={color as keyof typeof colors}
+                      />
 
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        disabled={loadingDelete}
-                        onClick={() => handleDeleteCategory(id)}
-                        className="text-destructive"
-                      >
-                        <TrashIcon />
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          disabled={loadingDelete}
+                          onClick={() => handleDeleteCategory(id)}
+                          className="text-destructive"
+                        >
+                          <TrashIcon />
+                        </Button>
 
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() =>
-                          handleEditCategory({
-                            id,
-                            color,
-                            icon,
-                            title,
-                            description,
-                            transactionsCount,
-                          })
-                        }
-                      >
-                        <SquarePenIcon />
-                      </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() =>
+                            handleEditCategory({
+                              id,
+                              color,
+                              icon,
+                              title,
+                              description,
+                              transactionsCount,
+                            })
+                          }
+                        >
+                          <SquarePenIcon />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex flex-col pb-5">
-                    <span className="text-foreground font-semibold">
-                      {title}
-                    </span>
-                    <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
-                      {description}
-                    </span>
-                  </div>
+                    <div className="flex flex-col pb-5">
+                      <span className="text-foreground font-semibold">
+                        {title}
+                      </span>
+                      <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
+                        {description}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center justify-between gap-2 w-full">
-                    <Badge title={title} color={color as keyof typeof colors} />
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <Badge
+                        title={title}
+                        color={color as keyof typeof colors}
+                      />
 
-                    <span className="text-muted-foreground text-sm">
-                      {transactionsCount}{' '}
-                      {transactionsCount > 1 ? 'itens' : 'item'}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          )}
-        </div>
+                      <span className="text-muted-foreground text-sm">
+                        {transactionsCount}{' '}
+                        {transactionsCount > 1 ? 'itens' : 'item'}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              )
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center border border-gray-300 border-dashed rounded-md justify-center gap-4 w-full py-20">
+            <SquareDashedPlusIcon className="size-8 text-muted-foreground" />
+
+            <p className="text-muted-foreground text-sm">
+              Nenhuma categoria encontrada
+            </p>
+          </div>
+        )}
       </div>
     </AuthLayout>
   );
