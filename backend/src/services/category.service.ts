@@ -26,14 +26,14 @@ export class CategoryService {
         where: { userId },
       }),
       prismaClient.transaction.groupBy({
-        by: ['category'],
+        by: ['categoryId'],
         where: { userId },
         _count: { _all: true },
       }),
     ]);
 
     const countsByCategory = new Map(
-      counts.map(count => [count.category, count._count._all])
+      counts.map(count => [count.categoryId, count._count._all])
     );
 
     const categoriesWithCounts = categories.map(category => ({

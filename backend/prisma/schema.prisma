@@ -64,8 +64,10 @@ model Transaction {
   description String
   date        DateTime
   amount      Float
-  category    String
   createdAt   DateTime        @default(now())
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -80,6 +82,8 @@ model Category {
   color       CategoryColor
   icon        CategoryIcon
   createdAt   DateTime      @default(now())
+
+  transactions Transaction[]
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

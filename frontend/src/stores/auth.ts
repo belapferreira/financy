@@ -18,6 +18,7 @@ interface AuthState {
   isAuthenticated: boolean;
   signUp: (data: RegisterInput) => Promise<boolean>;
   login: (data: LoginInput) => Promise<boolean>;
+  logout: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -80,6 +81,8 @@ export const useAuthStore = create<AuthState>()(
           if (data?.login) {
             const { token, user } = data.login;
 
+            apolloClient.clearStore();
+
             set({
               user,
               token,
@@ -94,6 +97,16 @@ export const useAuthStore = create<AuthState>()(
           console.error('Error logging in', error);
           throw error;
         }
+      },
+
+      logout: () => {
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+        });
+
+        apolloClient.clearStore();
       },
     }),
     {

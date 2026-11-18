@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/field';
 
 interface FieldProps {
-  label: string;
+  label?: string;
   description?: string;
   error?: string;
   children: ReactNode;
@@ -21,7 +21,7 @@ export const Field = (props: FieldProps) => {
   return (
     <UIField>
       <span className="flex gap-0.5">
-        <FieldLabel>{label}</FieldLabel>
+        {label && <FieldLabel>{label}</FieldLabel>}
         {required && <span className="text-destructive">*</span>}
       </span>
       {children}

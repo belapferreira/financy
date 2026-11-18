@@ -2,6 +2,7 @@ import {
   Field,
   GraphQLISODateTime,
   InputType,
+  Int,
   registerEnumType,
 } from 'type-graphql';
 
@@ -30,7 +31,7 @@ export class CreateTransactionInput {
   amount!: number;
 
   @Field(() => String)
-  category!: string;
+  categoryId!: string;
 }
 
 @InputType()
@@ -48,5 +49,29 @@ export class UpdateTransactionInput {
   amount?: number;
 
   @Field(() => String, { nullable: true })
-  category?: string;
+  categoryId?: string;
+}
+
+@InputType()
+export class ListTransactionsFilterInput {
+  @Field(() => String, { nullable: true })
+  search?: string;
+
+  @Field(() => TransactionType, { nullable: true })
+  type?: TransactionType;
+
+  @Field(() => String, { nullable: true })
+  categoryId?: string;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  dateFrom?: Date;
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  dateTo?: Date;
+
+  @Field(() => Int, { nullable: true })
+  page?: number;
+
+  @Field(() => Int, { nullable: true })
+  pageSize?: number;
 }

@@ -40,3 +40,18 @@ export interface Category {
   color: string;
   transactionsCount: number;
 }
+
+export interface Transaction {
+  id: string;
+  type: 'income' | 'expense';
+  description?: string;
+  date: string;
+  amount: number;
+  category: Category;
+}
+
+export interface TransactionList {
+  items: Transaction[];
+  total: number;
+  totalPages: number;
+}

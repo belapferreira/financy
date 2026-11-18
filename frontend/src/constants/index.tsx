@@ -145,3 +145,18 @@ export const icons = [
     icon: ReceiptTextIcon,
   },
 ];
+
+export const typeOptions = [
+  {
+    value: 'income',
+    label: 'Entrada',
+  },
+  {
+    value: 'expense',
+    label: 'Saída',
+  },
+  {
+    value: 'all',
+    label: 'Todos',
+  },
+];

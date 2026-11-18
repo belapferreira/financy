@@ -53,7 +53,7 @@ async function bootstrap() {
   app.use(
     '/graphql',
     cors({
-      origin: 'http://localhost:5173',
+      origin: ['http://localhost:5173', 'http://192.168.1.44:5173'],
     }),
     express.json(),
     expressMiddleware(server, {

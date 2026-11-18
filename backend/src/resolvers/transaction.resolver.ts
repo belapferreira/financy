@@ -10,11 +10,15 @@ import {
 
 import {
   CreateTransactionInput,
+  ListTransactionsFilterInput,
   UpdateTransactionInput,
 } from '../dtos/input/transaction.input.js';
 import { GraphqlUser } from '../graphql/decorators/user.decorator.js';
 import { IsAuth } from '../middleware/auth.middleware.js';
-import { TransactionModel } from '../models/transaction.model.js';
+import {
+  TransactionModel,
+  TransactionPageModel,
+} from '../models/transaction.model.js';
 import { UserModel } from '../models/user.model.js';
 import { TransactionService } from '../services/transaction.service.js';
 import { UserService } from '../services/user.service.js';
@@ -33,11 +37,13 @@ export class TransactionResolver {
     return this.transactionService.createTransaction(data, user.id);
   }
 
-  @Query(() => [TransactionModel])
+  @Query(() => TransactionPageModel)
   async listTransactions(
-    @GraphqlUser() user: UserModel
-  ): Promise<TransactionModel[]> {
-    return this.transactionService.listTransactions(user.id);
+    @GraphqlUser() user: UserModel,
+    @Arg('filters', () => ListTransactionsFilterInput, { nullable: true })
+    filters?: ListTransactionsFilterInput | null
+  ): Promise<TransactionPageModel> {
+    return this.transactionService.listTransactions(user.id, filters ?? null);
   }
 
   @Mutation(() => TransactionModel)

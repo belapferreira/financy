@@ -1,13 +1,20 @@
-import { PlusIcon, SquarePenIcon, TrashIcon } from 'lucide-react';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { PlusIcon, SearchIcon, SquarePenIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
+import type { DateRange } from 'react-day-picker';
+import { toast } from 'sonner';
+import { useDebouncedCallback } from 'use-debounce';
 
+import type { Category, Transaction, TransactionList } from '@/@types';
 import { Badge } from '@/components/badge';
+import { TransactionDialog } from '@/components/dialogs/transaction.dialog';
 import { Field } from '@/components/form/field';
 import { Input } from '@/components/form/input';
-import { NewTransactionDialog } from '@/components/new-transaction.dialog';
 import { Tile } from '@/components/tile';
 import { TransactionType } from '@/components/transaction-type';
 import { TransactionValue } from '@/components/transaction-value';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Pagination,
@@ -18,6 +25,18 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Table,
   TableBody,
   TableCell,
@@ -26,12 +45,139 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { colors } from '@/constants';
-import { transactions } from '@/data';
+import { type colors, typeOptions } from '@/constants';
 import { AuthLayout } from '@/layouts/auth.layout';
+import { DELETE_TRANSACTION } from '@/lib/graphql/mutations/transactions';
+import { LIST_CATEGORIES } from '@/lib/graphql/queries/categories';
+import { LIST_TRANSACTIONS } from '@/lib/graphql/queries/transactions';
+import { cn } from '@/utils/cn';
 import { formatDate } from '@/utils/format-date';
+import { getCategoryIcon } from '@/utils/get-category-icon';
+
+const PAGE_SIZE = 10;
 
 export const TransactionsPage = () => {
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] =
+    useState<Transaction | null>(null);
+
+  const [page, setPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedDateRange, setSelectedDateRange] = useState<DateRange>();
+
+  const { data: categories } = useQuery<{ listCategories: Category[] }>(
+    LIST_CATEGORIES
+  );
+
+  const { data, loading, refetch } = useQuery<{
+    listTransactions: TransactionList;
+  }>(LIST_TRANSACTIONS, {
+    variables: {
+      filters: {
+        search: debouncedSearchTerm || undefined,
+        type: selectedType !== 'all' ? selectedType : undefined,
+        categoryId: selectedCategory !== 'all' ? selectedCategory : undefined,
+        dateFrom: selectedDateRange?.from?.toISOString() || undefined,
+        dateTo: selectedDateRange?.to?.toISOString() || undefined,
+        page,
+        pageSize: PAGE_SIZE,
+      },
+    },
+  });
+
+  const [deleteTransaction, { loading: loadingDelete }] = useMutation(
+    DELETE_TRANSACTION,
+    {
+      onCompleted: () => {
+        refetch();
+        setSelectedTransaction(null);
+        toast.success('Transação deletada com sucesso');
+      },
+      onError: () => {
+        toast.error('Erro ao deletar transação');
+      },
+    }
+  );
+
+  const categoryOptions =
+    categories?.listCategories?.map(category => ({
+      value: category.id,
+      label: category.title,
+    })) || [];
+
+  const categoryFilterOptions = [
+    { value: 'all', label: 'Todas' },
+    ...categoryOptions,
+  ];
+
+  const transactions =
+    data?.listTransactions.items.map(transaction => ({
+      ...transaction,
+      category: {
+        ...transaction.category,
+        color: transaction.category.color as keyof typeof colors,
+      },
+    })) || [];
+
+  const total = data?.listTransactions.total ?? 0;
+
+  const totalPages = data?.listTransactions.totalPages ?? 0;
+
+  const visibleCount = Math.min(3, totalPages);
+
+  const firstVisiblePage = Math.max(
+    1,
+    Math.min(page - 1, totalPages - visibleCount + 1)
+  );
+
+  const visiblePages = Array.from(
+    { length: visibleCount },
+    (_, index) => firstVisiblePage + index
+  );
+
+  const firstResult = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const lastResult = Math.min(page * PAGE_SIZE, total);
+
+  const previousDisabled = loading || page <= 1;
+  const nextDisabled = loading || page >= totalPages;
+
+  const handlePageChange = (nextPage: number) => {
+    if (loading || nextPage < 1 || nextPage > totalPages || nextPage === page) {
+      return;
+    }
+
+    setPage(nextPage);
+  };
+
+  const handleSearchTransaction = useDebouncedCallback((value: string) => {
+    setDebouncedSearchTerm(value.trim());
+    setPage(1);
+  }, 400);
+
+  const handleEditTransaction = (transaction: Transaction) => {
+    setSelectedTransaction(transaction);
+    setOpenDialog(true);
+  };
+
+  const handleOpenChange = (open: boolean) => {
+    setOpenDialog(open);
+
+    if (!open) {
+      setSelectedTransaction(null);
+    }
+  };
+
+  const handleComplete = () => {
+    refetch();
+  };
+
+  const handleDeleteTransaction = (id: string) => {
+    deleteTransaction({ variables: { id } });
+  };
+
   return (
     <AuthLayout>
       <div className="max-w-7xl flex flex-col gap-8 w-full">
@@ -44,31 +190,116 @@ export const TransactionsPage = () => {
             </p>
           </div>
 
-          <NewTransactionDialog>
-            <Button size="sm">
+          <TransactionDialog
+            open={openDialog}
+            onOpenChange={handleOpenChange}
+            onComplete={handleComplete}
+            transaction={selectedTransaction}
+            categoryOptions={categoryOptions}
+          >
+            <Button size="sm" disabled={loading || loadingDelete}>
               <PlusIcon />
               Nova transação
             </Button>
-          </NewTransactionDialog>
+          </TransactionDialog>
         </div>
 
         {/* Filters */}
         <Card className="px-6 py-5">
           <CardContent className="flex gap-4 p-0">
             <Field label="Buscar">
-              <Input placeholder="Buscar por descrição" />
+              <Input
+                placeholder="Buscar por descrição"
+                icon={<SearchIcon />}
+                onChange={e => {
+                  setSearchTerm(e.target.value);
+                  handleSearchTransaction(e.target.value);
+                }}
+                value={searchTerm}
+              />
             </Field>
 
             <Field label="Tipo">
-              <Input placeholder="Receita ou Despesa" />
+              <Select
+                items={typeOptions}
+                onValueChange={value => {
+                  setSelectedType(value as string | null);
+                }}
+                value={selectedType || 'all'}
+              >
+                <SelectTrigger className="flex !h-12">
+                  <SelectValue
+                    placeholder="Selecione um tipo"
+                    className="h-12"
+                  />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {typeOptions.map(option => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
 
             <Field label="Categoria">
-              <Input placeholder="Categoria" />
+              <Select
+                items={categoryFilterOptions}
+                onValueChange={value => {
+                  setSelectedCategory(value as string | null);
+                }}
+                value={selectedCategory || 'all'}
+              >
+                <SelectTrigger className="flex !h-12">
+                  <SelectValue
+                    placeholder="Selecione uma categoria"
+                    className="h-12"
+                  />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {categoryFilterOptions?.map(option => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
 
             <Field label="Período">
-              <Input placeholder="Data" />
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <button
+                      className={cn(
+                        'flex items-center px-2.5 flex-1 text-gray-400 h-12 border border-input rounded-lg shrink-0 min-h-12 max-h-12',
+                        selectedDateRange?.from && 'text-foreground'
+                      )}
+                    >
+                      {selectedDateRange?.from
+                        ? `${formatDate(selectedDateRange.from.toISOString())}${
+                            selectedDateRange.to
+                              ? ` - ${formatDate(selectedDateRange.to.toISOString())}`
+                              : ''
+                          }`
+                        : 'Selecione um período'}
+                    </button>
+                  }
+                />
+
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="range"
+                    selected={selectedDateRange}
+                    onSelect={setSelectedDateRange}
+                    numberOfMonths={2}
+                    defaultMonth={selectedDateRange?.from}
+                  />
+                </PopoverContent>
+              </Popover>
             </Field>
           </CardContent>
         </Card>
@@ -106,7 +337,7 @@ export const TransactionsPage = () => {
               >
                 <TableCell className="flex-1 min-w-0 gap-4 w-full h-fit p-0 my-auto flex items-center">
                   <Tile
-                    icon={transaction.category.icon}
+                    icon={getCategoryIcon(transaction.category.icon)}
                     color={transaction.category.color as keyof typeof colors}
                   />
 
@@ -136,12 +367,18 @@ export const TransactionsPage = () => {
                   <Button
                     size="icon"
                     variant="outline"
+                    disabled={loadingDelete}
+                    onClick={() => handleDeleteTransaction(transaction.id)}
                     className="text-destructive"
                   >
                     <TrashIcon />
                   </Button>
 
-                  <Button variant="outline" size="icon">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handleEditTransaction(transaction)}
+                  >
                     <SquarePenIcon />
                   </Button>
                 </TableCell>
@@ -151,28 +388,57 @@ export const TransactionsPage = () => {
 
           <TableFooter className="flex gap-6 w-full px-6 py-4 bg-white rounded-b-xl">
             <TableRow className="flex items-center justify-between gap-6 w-full">
-              <span className="shrink-0">1 a 10 | 27 resultados</span>
+              <span className="shrink-0">
+                {firstResult} a {lastResult} | {total} resultados
+              </span>
 
               <Pagination className="justify-end">
                 <PaginationContent>
                   <PaginationItem>
-                    <PaginationPrevious size="icon" />
+                    <PaginationPrevious
+                      href="#"
+                      size="icon"
+                      aria-disabled={previousDisabled}
+                      tabIndex={previousDisabled ? -1 : undefined}
+                      className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                      onClick={event => {
+                        event.preventDefault();
+                        handlePageChange(page - 1);
+                      }}
+                    />
                   </PaginationItem>
 
-                  <PaginationItem>
-                    <PaginationLink>1</PaginationLink>
-                  </PaginationItem>
+                  {visiblePages.map(pageNumber => (
+                    <PaginationItem key={pageNumber}>
+                      <PaginationLink
+                        href="#"
+                        aria-label={`Ir para a página ${pageNumber}`}
+                        isActive={pageNumber === page}
+                        aria-disabled={loading}
+                        tabIndex={loading ? -1 : undefined}
+                        className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                        onClick={event => {
+                          event.preventDefault();
+                          handlePageChange(pageNumber);
+                        }}
+                      >
+                        {pageNumber}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
 
                   <PaginationItem>
-                    <PaginationLink>2</PaginationLink>
-                  </PaginationItem>
-
-                  <PaginationItem>
-                    <PaginationLink>3</PaginationLink>
-                  </PaginationItem>
-
-                  <PaginationItem>
-                    <PaginationNext size="icon" />
+                    <PaginationNext
+                      href="#"
+                      size="icon"
+                      aria-disabled={nextDisabled}
+                      tabIndex={nextDisabled ? -1 : undefined}
+                      className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                      onClick={event => {
+                        event.preventDefault();
+                        handlePageChange(page + 1);
+                      }}
+                    />
                   </PaginationItem>
                 </PaginationContent>
               </Pagination>

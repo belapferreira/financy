@@ -41,34 +41,6 @@ type FormData = z.infer<typeof schema>;
 export const CategoryDialog = (props: CategoryDialogProps) => {
   const { children, open, onOpenChange, onComplete, category } = props;
 
-  const [createCategory, { loading: loadingCreate }] = useMutation(
-    CREATE_CATEGORY,
-    {
-      onCompleted: () => {
-        toast.success('Categoria criada com sucesso');
-        onOpenChange?.(false);
-        onComplete?.();
-      },
-      onError: () => {
-        toast.error('Erro ao criar categoria');
-      },
-    }
-  );
-
-  const [updateCategory, { loading: loadingUpdate }] = useMutation(
-    UPDATE_CATEGORY,
-    {
-      onCompleted: () => {
-        toast.success('Categoria criada com sucesso');
-        onOpenChange?.(false);
-        onComplete?.();
-      },
-      onError: () => {
-        toast.error('Erro ao criar categoria');
-      },
-    }
-  );
-
   const form = useForm({
     mode: 'onSubmit',
     resolver: zodResolver(schema),
@@ -82,7 +54,37 @@ export const CategoryDialog = (props: CategoryDialogProps) => {
     },
   });
 
-  const { handleSubmit, register, formState, watch } = form;
+  const { handleSubmit, register, formState, watch, reset } = form;
+
+  const [createCategory, { loading: loadingCreate }] = useMutation(
+    CREATE_CATEGORY,
+    {
+      onCompleted: () => {
+        toast.success('Categoria criada com sucesso');
+        onOpenChange?.(false);
+        reset();
+        onComplete?.();
+      },
+      onError: () => {
+        toast.error('Erro ao criar categoria');
+      },
+    }
+  );
+
+  const [updateCategory, { loading: loadingUpdate }] = useMutation(
+    UPDATE_CATEGORY,
+    {
+      onCompleted: () => {
+        toast.success('Categoria atualizada com sucesso');
+        onOpenChange?.(false);
+        reset();
+        onComplete?.();
+      },
+      onError: () => {
+        toast.error('Erro ao atualizar categoria');
+      },
+    }
+  );
 
   const selectedColor = watch('color');
   const selectedIcon = watch('icon');
