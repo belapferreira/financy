@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth';
 
 export const ProfilePage = () => {
   const user = useAuthStore(state => state.user);
+  const logout = useAuthStore(state => state.logout);
 
   const avatarFallback = user?.name?.charAt(0).toUpperCase();
 
@@ -40,7 +41,7 @@ export const ProfilePage = () => {
             </Field>
 
             <Button className="mt-4">Salvar alterações</Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={logout}>
               <LogOutIcon className="text-danger" />
               Sair da conta
             </Button>
