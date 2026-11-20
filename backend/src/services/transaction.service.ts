@@ -105,6 +105,58 @@ export class TransactionService {
     };
   }
 
+  async getTransactionSummary(userId: string) {
+    const totals = await prismaClient.transaction.groupBy({
+      by: ['type'],
+      where: { userId },
+      _sum: { amount: true },
+    });
+
+    const totalIncome =
+      totals.find(group => group.type === 'income')?._sum.amount ?? 0;
+
+    const totalExpenses =
+      totals.find(group => group.type === 'expense')?._sum.amount ?? 0;
+
+    const totalBalance = totalIncome - totalExpenses;
+
+    const fullYear = new Date().getFullYear();
+    const month = new Date().getMonth(); // Months are zero-based in JavaScript
+
+    const startOfMonth = new Date(fullYear, month, 1);
+    const endOfMonth = new Date(fullYear, month + 1, 0);
+
+    const currentMonthlyIncome = await prismaClient.transaction.aggregate({
+      where: {
+        userId,
+        type: 'income',
+        date: {
+          gte: startOfMonth,
+          lte: endOfMonth,
+        },
+      },
+      _sum: { amount: true },
+    });
+
+    const currentMonthlyExpenses = await prismaClient.transaction.aggregate({
+      where: {
+        userId,
+        type: 'expense',
+        date: {
+          gte: startOfMonth,
+          lte: endOfMonth,
+        },
+      },
+      _sum: { amount: true },
+    });
+
+    return {
+      totalBalance,
+      currentMonthlyIncome: currentMonthlyIncome._sum.amount ?? 0,
+      currentMonthlyExpenses: currentMonthlyExpenses._sum.amount ?? 0,
+    };
+  }
+
   async updateTransaction(
     id: string,
     data: UpdateTransactionInput,

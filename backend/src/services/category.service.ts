@@ -1,6 +1,7 @@
 import { prismaClient } from '../../prisma/prisma.js';
 import {
   CreateCategoryInput,
+  ListCategoriesFilterInput,
   UpdateCategoryInput,
 } from '../dtos/input/category.input.js';
 import { ResourceNotFoundError } from './errors/resource-not-found.js';
@@ -20,17 +21,43 @@ export class CategoryService {
     return category;
   }
 
-  async listCategories(userId: string) {
-    const [categories, counts] = await Promise.all([
-      prismaClient.category.findMany({
-        where: { userId },
-      }),
-      prismaClient.transaction.groupBy({
-        by: ['categoryId'],
-        where: { userId },
-        _count: { _all: true },
-      }),
-    ]);
+  async listCategories(
+    userId: string,
+    filters: ListCategoriesFilterInput | null
+  ) {
+    let page = filters?.page ?? 1;
+    let pageSize = filters?.pageSize ?? 10;
+
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      !Number.isInteger(pageSize) ||
+      pageSize < 1 ||
+      pageSize > 100
+    ) {
+      page = 1;
+      pageSize = 10;
+    }
+
+    const [categories, totalCategories, counts] =
+      await prismaClient.$transaction([
+        prismaClient.category.findMany({
+          where: { userId },
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+          orderBy: [{ title: 'asc' }, { id: 'asc' }],
+        }),
+
+        prismaClient.category.count({
+          where: { userId },
+        }),
+
+        prismaClient.transaction.groupBy({
+          by: ['categoryId'],
+          where: { userId },
+          _count: { _all: true },
+        }),
+      ]);
 
     const countsByCategory = new Map(
       counts.map(count => [count.categoryId, count._count._all])
@@ -41,7 +68,11 @@ export class CategoryService {
       transactionsCount: countsByCategory.get(category.id) || 0,
     }));
 
-    return categoriesWithCounts;
+    return {
+      items: categoriesWithCounts,
+      total: totalCategories,
+      totalPages: Math.ceil(totalCategories / pageSize),
+    };
   }
 
   async updateCategory(id: string, data: UpdateCategoryInput, userId: string) {

@@ -7,7 +7,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type z from 'zod';
 
-import type { Category, Transaction } from '@/@types';
+import type { CategoryList, Transaction } from '@/@types';
 import { Field } from '@/components/form/field';
 import { Input } from '@/components/form/input';
 import { Button } from '@/components/ui/button';
@@ -78,7 +78,7 @@ export const TransactionDialog = (props: TransactionDialogProps) => {
 
   const { handleSubmit, register, formState, watch, reset } = form;
 
-  const { data: categoriesData } = useQuery<{ listCategories: Category[] }>(
+  const { data: categoriesData } = useQuery<{ listCategories: CategoryList }>(
     LIST_CATEGORIES,
     !categoryOptions?.length ? {} : skipToken
   );
@@ -118,7 +118,7 @@ export const TransactionDialog = (props: TransactionDialogProps) => {
 
   const categories = categoryOptions?.length
     ? categoryOptions
-    : categoriesData?.listCategories.map(category => ({
+    : categoriesData?.listCategories?.items.map(category => ({
         value: category.id,
         label: category.title,
       })) || [];

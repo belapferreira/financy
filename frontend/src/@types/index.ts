@@ -41,6 +41,12 @@ export interface Category {
   transactionsCount: number;
 }
 
+export interface CategoryList {
+  items: Category[];
+  total: number;
+  totalPages: number;
+}
+
 export interface Transaction {
   id: string;
   type: 'income' | 'expense';
@@ -54,4 +60,16 @@ export interface TransactionList {
   items: Transaction[];
   total: number;
   totalPages: number;
+}
+
+export interface TransactionSummary {
+  totalBalance: number;
+  currentMonthlyIncome: number;
+  currentMonthlyExpenses: number;
+}
+
+export interface DashboardSummary {
+  transactionsSummary: TransactionSummary;
+  recentTransactions: TransactionList;
+  listCategories: CategoryList;
 }

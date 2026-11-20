@@ -1,4 +1,4 @@
-import { Field, GraphQLISODateTime, ID, ObjectType } from 'type-graphql';
+import { Field, GraphQLISODateTime, ID, Int, ObjectType } from 'type-graphql';
 
 import { UserModel } from './user.model.js';
 
@@ -20,7 +20,7 @@ export class CategoryModel {
   color!: string;
 
   @Field(() => Number)
-  transactionsCount!: number;
+  transactionsCount?: number;
 
   @Field(() => UserModel, { nullable: true })
   user?: UserModel;
@@ -30,4 +30,16 @@ export class CategoryModel {
 
   @Field(() => GraphQLISODateTime)
   createdAt!: Date;
+}
+
+@ObjectType()
+export class CategoryPageModel {
+  @Field(() => [CategoryModel])
+  items!: CategoryModel[];
+
+  @Field(() => Int)
+  total!: number;
+
+  @Field(() => Int)
+  totalPages!: number;
 }

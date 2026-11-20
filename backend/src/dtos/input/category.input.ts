@@ -1,4 +1,4 @@
-import { Field, InputType, registerEnumType } from 'type-graphql';
+import { Field, InputType, Int, registerEnumType } from 'type-graphql';
 
 export enum CategoryColor {
   green = 'green',
@@ -67,4 +67,13 @@ export class UpdateCategoryInput {
 
   @Field(() => CategoryColor, { nullable: true })
   color?: CategoryColor;
+}
+
+@InputType()
+export class ListCategoriesFilterInput {
+  @Field(() => Int, { nullable: true })
+  page?: number;
+
+  @Field(() => Int, { nullable: true })
+  pageSize?: number;
 }

@@ -18,6 +18,7 @@ import { IsAuth } from '../middleware/auth.middleware.js';
 import {
   TransactionModel,
   TransactionPageModel,
+  TransactionSummaryModel,
 } from '../models/transaction.model.js';
 import { UserModel } from '../models/user.model.js';
 import { TransactionService } from '../services/transaction.service.js';
@@ -44,6 +45,13 @@ export class TransactionResolver {
     filters?: ListTransactionsFilterInput | null
   ): Promise<TransactionPageModel> {
     return this.transactionService.listTransactions(user.id, filters ?? null);
+  }
+
+  @Query(() => TransactionSummaryModel)
+  async getTransactionSummary(
+    @GraphqlUser() user: UserModel
+  ): Promise<TransactionSummaryModel> {
+    return this.transactionService.getTransactionSummary(user.id);
   }
 
   @Mutation(() => TransactionModel)

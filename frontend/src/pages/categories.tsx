@@ -9,7 +9,7 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import type { Category } from '@/@types';
+import type { Category, CategoryList } from '@/@types';
 import { Badge } from '@/components/badge';
 import { CategoryDialog } from '@/components/dialogs/category.dialog';
 import { Tile } from '@/components/tile';
@@ -28,7 +28,7 @@ export const CategoriesPage = () => {
     null
   );
 
-  const { data, loading, refetch } = useQuery<{ listCategories: Category[] }>(
+  const { data, loading, refetch } = useQuery<{ listCategories: CategoryList }>(
     LIST_CATEGORIES
   );
 
@@ -45,7 +45,7 @@ export const CategoriesPage = () => {
     }
   );
 
-  const categories = data?.listCategories || [];
+  const categories = data?.listCategories?.items || [];
   const { categoriesSummary } = mountCategoriesSummary(categories);
 
   const handleEditCategory = (category: Category) => {

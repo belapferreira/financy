@@ -1,4 +1,11 @@
-import { Field, GraphQLISODateTime, ID, Int, ObjectType } from 'type-graphql';
+import {
+  Field,
+  Float,
+  GraphQLISODateTime,
+  ID,
+  Int,
+  ObjectType,
+} from 'type-graphql';
 
 import { CategoryModel } from './category.model.js';
 import { UserModel } from './user.model.js';
@@ -46,4 +53,16 @@ export class TransactionPageModel {
 
   @Field(() => Int)
   totalPages!: number;
+}
+
+@ObjectType()
+export class TransactionSummaryModel {
+  @Field(() => Float)
+  totalBalance!: number;
+
+  @Field(() => Float)
+  currentMonthlyIncome!: number;
+
+  @Field(() => Float)
+  currentMonthlyExpenses!: number;
 }

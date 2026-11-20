@@ -11,7 +11,7 @@ import type { DateRange } from 'react-day-picker';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
 
-import type { Category, Transaction, TransactionList } from '@/@types';
+import type { CategoryList, Transaction, TransactionList } from '@/@types';
 import { Badge } from '@/components/badge';
 import { TransactionDialog } from '@/components/dialogs/transaction.dialog';
 import { Field } from '@/components/form/field';
@@ -74,7 +74,7 @@ export const TransactionsPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedDateRange, setSelectedDateRange] = useState<DateRange>();
 
-  const { data: categories } = useQuery<{ listCategories: Category[] }>(
+  const { data: categories } = useQuery<{ listCategories: CategoryList }>(
     LIST_CATEGORIES
   );
 
@@ -109,7 +109,7 @@ export const TransactionsPage = () => {
   );
 
   const categoryOptions =
-    categories?.listCategories?.map(category => ({
+    categories?.listCategories?.items?.map(category => ({
       value: category.id,
       label: category.title,
     })) || [];

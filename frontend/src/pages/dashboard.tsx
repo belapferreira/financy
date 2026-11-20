@@ -1,10 +1,13 @@
+import { useQuery } from '@apollo/client/react';
 import {
   ChevronRightIcon,
   CircleArrowDownIcon,
   CircleArrowUpIcon,
   PlusIcon,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
+import type { DashboardSummary, TransactionSummary } from '@/@types';
 import { Badge } from '@/components/badge';
 import { TransactionDialog } from '@/components/dialogs/transaction.dialog';
 import { Tile } from '@/components/tile';
@@ -12,13 +15,29 @@ import { TransactionValue } from '@/components/transaction-value';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { colors } from '@/constants';
-import { categories, summary, transactions } from '@/data';
 import { AuthLayout } from '@/layouts/auth.layout';
-import { cn } from '@/utils/cn';
+import { GET_DASHBOARD_DATA } from '@/lib/graphql/queries/dashboard';
+import { cn } from '@/lib/utils';
 import { formatAmountMonetary } from '@/utils/format-amount-monetary';
 import { formatDate } from '@/utils/format-date';
+import { getCategoryIcon } from '@/utils/get-category-icon';
+import { mountDashboardSummary } from '@/utils/mount-dashboard-summary';
 
 export const DashboardPage = () => {
+  const { data, loading, refetch } =
+    useQuery<DashboardSummary>(GET_DASHBOARD_DATA);
+
+  const { summary } = loading
+    ? { summary: [] }
+    : mountDashboardSummary(data?.transactionsSummary as TransactionSummary);
+
+  const transactions = data?.recentTransactions.items || [];
+  const categories = data?.listCategories.items || [];
+
+  const handleComplete = () => {
+    refetch();
+  };
+
   return (
     <AuthLayout>
       <div className="max-w-7xl grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
@@ -60,9 +79,11 @@ export const DashboardPage = () => {
               Transações recentes
             </CardTitle>
 
-            <Button variant="link">
-              Ver todas <ChevronRightIcon />
-            </Button>
+            <Link to="/transactions">
+              <Button variant="link">
+                Ver todas <ChevronRightIcon />
+              </Button>
+            </Link>
           </CardHeader>
 
           <CardContent className="p-0">
@@ -72,7 +93,7 @@ export const DashboardPage = () => {
                 <div className="flex items-center gap-4">
                   {/* Tile */}
                   <Tile
-                    icon={transaction.category.icon}
+                    icon={getCategoryIcon(transaction.category.icon)}
                     color={transaction.category.color as keyof typeof colors}
                   />
 
@@ -113,7 +134,7 @@ export const DashboardPage = () => {
             ))}
 
             <div className="flex items-center justify-center px-6 py-5">
-              <TransactionDialog>
+              <TransactionDialog onComplete={handleComplete}>
                 <Button variant="link">
                   <PlusIcon /> Nova transação
                 </Button>
@@ -129,30 +150,33 @@ export const DashboardPage = () => {
               Categorias
             </CardTitle>
 
-            <Button variant="link">
-              Gerenciar <ChevronRightIcon />
-            </Button>
+            <Link to="/categories">
+              <Button variant="link">
+                Gerenciar <ChevronRightIcon />
+              </Button>
+            </Link>
           </CardHeader>
 
           <CardContent className="flex flex-col gap-5 p-6">
             {categories.map(category => (
               <div
                 className="flex items-center justify-between"
-                key={category.categoriesValues.slug}
+                key={category.id}
               >
                 <Badge
-                  title={category.categoriesValues.title}
-                  color={category.categoriesValues.color as keyof typeof colors}
+                  title={category.title}
+                  color={category.color as keyof typeof colors}
                 />
 
                 <div className="flex items-center gap-4">
                   <span className="text-sm text-muted-foreground">
-                    {category.count} {category.count === 1 ? 'item' : 'itens'}
+                    {category.transactionsCount}{' '}
+                    {category.transactionsCount === 1 ? 'item' : 'itens'}
                   </span>
 
-                  <span className="text-sm text-foreground font-bold">
-                    {formatAmountMonetary(category.totalAmount)}
-                  </span>
+                  {/*                   <span className="text-sm text-foreground font-bold">
+                    {formatAmountMonetary(category.)}
+                  </span> */}
                 </div>
               </div>
             ))}
