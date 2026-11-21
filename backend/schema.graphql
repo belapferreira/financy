@@ -41,6 +41,7 @@ type CategoryModel {
   icon: String!
   id: ID!
   title: String!
+  transactionsBalance: Float
   transactionsCount: Float!
   user: UserModel
   userId: String!

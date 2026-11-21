@@ -32,6 +32,7 @@ export const GET_DASHBOARD_DATA = gql`
         icon
         color
         transactionsCount
+        transactionsBalance
       }
     }
   }

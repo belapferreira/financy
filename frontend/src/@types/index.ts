@@ -39,6 +39,7 @@ export interface Category {
   icon: string;
   color: string;
   transactionsCount: number;
+  transactionsBalance: number;
 }
 
 export interface CategoryList {

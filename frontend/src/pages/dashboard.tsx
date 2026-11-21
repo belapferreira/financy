@@ -174,9 +174,9 @@ export const DashboardPage = () => {
                     {category.transactionsCount === 1 ? 'item' : 'itens'}
                   </span>
 
-                  {/*                   <span className="text-sm text-foreground font-bold">
-                    {formatAmountMonetary(category.)}
-                  </span> */}
+                  <span className="text-sm text-foreground font-bold w-32 text-right">
+                    {formatAmountMonetary(category.transactionsBalance)}
+                  </span>
                 </div>
               </div>
             ))}

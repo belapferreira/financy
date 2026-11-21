@@ -39,7 +39,7 @@ export class CategoryService {
       pageSize = 10;
     }
 
-    const [categories, totalCategories, counts] =
+    const [categories, totalCategories, counts, amounts] =
       await prismaClient.$transaction([
         prismaClient.category.findMany({
           where: { userId },
@@ -57,15 +57,28 @@ export class CategoryService {
           where: { userId },
           _count: { _all: true },
         }),
+
+        prismaClient.transaction.groupBy({
+          by: ['categoryId'],
+          where: { userId },
+          _sum: {
+            amount: true,
+          },
+        }),
       ]);
 
     const countsByCategory = new Map(
       counts.map(count => [count.categoryId, count._count._all])
     );
 
+    const amountsByCategory = new Map(
+      amounts.map(amount => [amount.categoryId, amount._sum.amount ?? 0])
+    );
+
     const categoriesWithCounts = categories.map(category => ({
       ...category,
       transactionsCount: countsByCategory.get(category.id) || 0,
+      transactionsBalance: amountsByCategory.get(category.id) || 0,
     }));
 
     return {

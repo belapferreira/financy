@@ -22,6 +22,9 @@ export class CategoryModel {
   @Field(() => Number)
   transactionsCount?: number;
 
+  @Field(() => Number, { nullable: true })
+  transactionsBalance?: number;
+
   @Field(() => UserModel, { nullable: true })
   user?: UserModel;
 
