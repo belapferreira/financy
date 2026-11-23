@@ -19,14 +19,17 @@ import type { colors } from '@/constants';
 import { AuthLayout } from '@/layouts/auth.layout';
 import { DELETE_CATEGORY } from '@/lib/graphql/mutations/categories';
 import { LIST_CATEGORIES } from '@/lib/graphql/queries/categories';
+import { generateArray } from '@/utils/generate-array';
 import { getCategoryIcon } from '@/utils/get-category-icon';
 import { mountCategoriesSummary } from '@/utils/mount-categories-summary';
 
 export const CategoriesPage = () => {
   const [openDialog, setOpenDialog] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
-    null
-  );
+  const [selectedCategory, setSelectedCategory] =
+    useState<Partial<Category> | null>(null);
+
+  const categorySummaryItems = generateArray(3);
+  const categoryItems = generateArray(8);
 
   const { data, loading, refetch } = useQuery<{ listCategories: CategoryList }>(
     LIST_CATEGORIES
@@ -48,8 +51,8 @@ export const CategoriesPage = () => {
   const categories = data?.listCategories?.items || [];
   const { categoriesSummary } = mountCategoriesSummary(categories);
 
-  const handleEditCategory = (category: Category) => {
-    setSelectedCategory(category);
+  const handleEditCategory = (category: Partial<Category>) => {
+    setSelectedCategory(category as Category);
     setOpenDialog(true);
   };
 
@@ -96,118 +99,151 @@ export const CategoriesPage = () => {
 
         {/* Summary cards*/}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-          {categoriesSummary.map(
-            (
-              {
-                slug,
-                title,
-                icon: { component: Icon, className },
-                value,
-                visible,
-              },
-              index
-            ) => (
-              <Card
-                key={slug}
-                className={cn(
-                  'w-full p-6',
-                  !visible && 'hidden',
-                  index === 0 && 'md:col-span-2 lg:col-span-1'
-                )}
-              >
-                <CardContent className="flex gap-4 p-0">
-                  <Icon className={className} />
+          {loading ? (
+            <>
+              {categorySummaryItems.map(item => (
+                <div
+                  key={item}
+                  className="h-32 animate-pulse bg-border rounded-xl"
+                />
+              ))}
+            </>
+          ) : (
+            <>
+              {categoriesSummary.map(
+                (
+                  {
+                    slug,
+                    title,
+                    icon: { component: Icon, className },
+                    value,
+                    visible,
+                  },
+                  index
+                ) => (
+                  <Card
+                    key={slug}
+                    className={cn(
+                      'w-full p-6',
+                      !visible && 'hidden',
+                      index === 0 && 'md:col-span-2 lg:col-span-1'
+                    )}
+                  >
+                    <CardContent className="flex gap-4 p-0">
+                      <Icon className={className} />
 
-                  <div className="flex flex-col gap-2">
-                    <span className="text-foreground text-[1.75rem] font-bold">
-                      {value}
-                    </span>
-                    <span className="text-muted-foreground text-xs uppercase font-medium">
-                      {title}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            )
+                      <div className="flex flex-col gap-2">
+                        <span className="text-foreground text-[1.75rem] font-bold">
+                          {value}
+                        </span>
+                        <span className="text-muted-foreground text-xs uppercase font-medium">
+                          {title}
+                        </span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )
+              )}
+            </>
           )}
         </div>
 
         {/* Categories list */}
-        {categories.length ? (
+        {loading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
-            {categories.map(
-              ({ id, color, icon, title, description, transactionsCount }) => (
-                <Card key={id} className="p-0">
-                  <CardContent className="flex flex-col gap-5 p-6">
-                    <div className="flex items-center justify-between">
-                      <Tile
-                        icon={getCategoryIcon(icon)}
-                        color={color as keyof typeof colors}
-                      />
-
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          disabled={loadingDelete}
-                          onClick={() => handleDeleteCategory(id)}
-                          className="text-destructive"
-                        >
-                          <TrashIcon />
-                        </Button>
-
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={() =>
-                            handleEditCategory({
-                              id,
-                              color,
-                              icon,
-                              title,
-                              description,
-                              transactionsCount,
-                            })
-                          }
-                        >
-                          <SquarePenIcon />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col pb-5">
-                      <span className="text-foreground font-semibold">
-                        {title}
-                      </span>
-                      <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
-                        {description}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 w-full">
-                      <Badge
-                        title={title}
-                        color={color as keyof typeof colors}
-                      />
-
-                      <span className="text-muted-foreground text-sm">
-                        {transactionsCount}{' '}
-                        {transactionsCount > 1 ? 'itens' : 'item'}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            )}
+            {categoryItems.map(item => (
+              <div
+                key={item}
+                className="h-54 animate-pulse bg-border rounded-xl"
+              />
+            ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center border border-gray-300 border-dashed rounded-md justify-center gap-4 w-full py-20">
-            <SquareDashedPlusIcon className="size-8 text-muted-foreground" />
+          <>
+            {categories.length ? (
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                {categories.map(
+                  ({
+                    id,
+                    color,
+                    icon,
+                    title,
+                    description,
+                    transactionsCount,
+                  }) => (
+                    <Card key={id} className="p-0">
+                      <CardContent className="flex flex-col gap-5 p-6">
+                        <div className="flex items-center justify-between">
+                          <Tile
+                            icon={getCategoryIcon(icon)}
+                            color={color as keyof typeof colors}
+                          />
 
-            <p className="text-muted-foreground text-sm">
-              Nenhuma categoria encontrada
-            </p>
-          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              disabled={loadingDelete}
+                              onClick={() => handleDeleteCategory(id)}
+                              className="text-destructive"
+                            >
+                              <TrashIcon />
+                            </Button>
+
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={() =>
+                                handleEditCategory({
+                                  id,
+                                  color,
+                                  icon,
+                                  title,
+                                  description,
+                                  transactionsCount,
+                                })
+                              }
+                            >
+                              <SquarePenIcon />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col pb-5">
+                          <span className="text-foreground font-semibold">
+                            {title}
+                          </span>
+                          <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
+                            {description}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <Badge
+                            title={title}
+                            color={color as keyof typeof colors}
+                          />
+
+                          <span className="text-muted-foreground text-sm">
+                            {transactionsCount}{' '}
+                            {transactionsCount > 1 ? 'itens' : 'item'}
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center border border-gray-300 border-dashed rounded-md justify-center gap-4 w-full py-20">
+                <SquareDashedPlusIcon className="size-8 text-muted-foreground" />
+
+                <p className="text-muted-foreground text-sm">
+                  Nenhuma categoria encontrada
+                </p>
+              </div>
+            )}
+          </>
         )}
       </div>
     </AuthLayout>

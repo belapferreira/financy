@@ -222,7 +222,6 @@ export const TransactionsPage = () => {
                   handleSearchTransaction(e.target.value);
                 }}
                 value={searchTerm}
-                disabled={!transactions.length}
               />
             </Field>
 
@@ -233,7 +232,6 @@ export const TransactionsPage = () => {
                   setSelectedType(value as string | null);
                 }}
                 value={selectedType || 'all'}
-                disabled={!transactions.length}
               >
                 <SelectTrigger className="flex !h-12">
                   <SelectValue
@@ -259,7 +257,6 @@ export const TransactionsPage = () => {
                   setSelectedCategory(value as string | null);
                 }}
                 value={selectedCategory || 'all'}
-                disabled={!transactions.length}
               >
                 <SelectTrigger className="flex !h-12">
                   <SelectValue
@@ -315,156 +312,167 @@ export const TransactionsPage = () => {
         </Card>
 
         {/* Transactions table */}
-
-        {!transactions.length ? (
-          <div className="flex flex-col items-center border border-gray-300 border-dashed rounded-md justify-center gap-4 w-full py-20">
-            <SquareDashedPlusIcon className="size-8 text-muted-foreground" />
-
-            <p className="text-muted-foreground text-sm">
-              Nenhuma transação encontrada
-            </p>
-          </div>
+        {loading ? (
+          <div className="w-full h-122 bg-border animate-pulse rounded-xl" />
         ) : (
-          <Table className="flex flex-col w-full bg-white rounded-xl border">
-            <TableHeader className="flex gap-6 w-full">
-              <TableRow className="flex gap-6 w-full px-6 py-5 uppercase">
-                <TableHead className="flex-1 min-w-0 h-fit text-muted-foreground p-0 mx-auto">
-                  Descrição
-                </TableHead>
-                <TableHead className="w-32 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
-                  Data
-                </TableHead>
-                <TableHead className="w-44 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
-                  Categoria
-                </TableHead>
-                <TableHead className="w-24 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
-                  Tipo
-                </TableHead>
-                <TableHead className="w-64 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
-                  Valor
-                </TableHead>
-                <TableHead className="h-fit text-muted-foreground w-24 shrink-0 p-0 mx-auto text-center">
-                  Ações
-                </TableHead>
-              </TableRow>
-            </TableHeader>
+          <>
+            {!transactions.length ? (
+              <div className="flex flex-col items-center border border-gray-300 border-dashed rounded-md justify-center gap-4 w-full py-20">
+                <SquareDashedPlusIcon className="size-8 text-muted-foreground" />
 
-            <TableBody className="flex flex-col w-full">
-              {transactions.map(transaction => (
-                <TableRow
-                  key={transaction.id}
-                  className="flex gap-6 w-full px-6 py-4"
-                >
-                  <TableCell className="flex-1 min-w-0 gap-4 w-full h-fit p-0 my-auto flex items-center">
-                    <Tile
-                      icon={getCategoryIcon(transaction.category.icon)}
-                      color={transaction.category.color as keyof typeof colors}
-                    />
+                <p className="text-muted-foreground text-sm">
+                  Nenhuma transação encontrada
+                </p>
+              </div>
+            ) : (
+              <Table className="flex flex-col w-full bg-white rounded-xl border">
+                <TableHeader className="flex gap-6 w-full">
+                  <TableRow className="flex gap-6 w-full px-6 py-5 uppercase">
+                    <TableHead className="flex-1 min-w-0 h-fit text-muted-foreground p-0 mx-auto">
+                      Descrição
+                    </TableHead>
+                    <TableHead className="w-32 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
+                      Data
+                    </TableHead>
+                    <TableHead className="w-44 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
+                      Categoria
+                    </TableHead>
+                    <TableHead className="w-24 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
+                      Tipo
+                    </TableHead>
+                    <TableHead className="w-64 h-fit text-muted-foreground shrink-0 p-0 mx-auto text-center">
+                      Valor
+                    </TableHead>
+                    <TableHead className="h-fit text-muted-foreground w-24 shrink-0 p-0 mx-auto text-center">
+                      Ações
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
 
-                    <span className="text-foreground font-medium line-clamp-1 flex-1 min-w-0 whitespace-normal">
-                      {transaction.description}
-                    </span>
-                  </TableCell>
-                  <TableCell className="w-32 h-fit p-0 my-auto shrink-0 flex justify-center">
-                    {formatDate(transaction.date)}
-                  </TableCell>
-                  <TableCell className="w-44 h-fit p-0 my-auto shrink-0 flex justify-center">
-                    <Badge
-                      color={transaction.category.color as keyof typeof colors}
-                      title={transaction.category.title}
-                    />
-                  </TableCell>
-                  <TableCell className="w-24 h-fit p-0 my-auto shrink-0 flex justify-center">
-                    <TransactionType type={transaction.type} />
-                  </TableCell>
-                  <TableCell className="h-fit p-0 my-auto w-64 shrink-0 flex justify-end">
-                    <TransactionValue
-                      value={transaction.amount}
-                      type={transaction.type}
-                    />
-                  </TableCell>
-                  <TableCell className="flex items-center gap-2 h-fit my-auto p-0 w-24 shrink-0 flex justify-center">
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      disabled={loadingDelete}
-                      onClick={() => handleDeleteTransaction(transaction.id)}
-                      className="text-destructive"
+                <TableBody className="flex flex-col w-full">
+                  {transactions.map(transaction => (
+                    <TableRow
+                      key={transaction.id}
+                      className="flex gap-6 w-full px-6 py-4"
                     >
-                      <TrashIcon />
-                    </Button>
+                      <TableCell className="flex-1 min-w-0 gap-4 w-full h-fit p-0 my-auto flex items-center">
+                        <Tile
+                          icon={getCategoryIcon(transaction.category.icon)}
+                          color={
+                            transaction.category.color as keyof typeof colors
+                          }
+                        />
 
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleEditTransaction(transaction)}
-                    >
-                      <SquarePenIcon />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-
-            <TableFooter className="flex gap-6 w-full px-6 py-4 bg-white rounded-b-xl">
-              <TableRow className="flex items-center justify-between gap-6 w-full">
-                <span className="shrink-0">
-                  {firstResult} a {lastResult} | {total} resultados
-                </span>
-
-                <Pagination className="justify-end">
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        href="#"
-                        size="icon"
-                        aria-disabled={previousDisabled}
-                        tabIndex={previousDisabled ? -1 : undefined}
-                        className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-                        onClick={event => {
-                          event.preventDefault();
-                          handlePageChange(page - 1);
-                        }}
-                      />
-                    </PaginationItem>
-
-                    {visiblePages.map(pageNumber => (
-                      <PaginationItem key={pageNumber}>
-                        <PaginationLink
-                          href="#"
-                          aria-label={`Ir para a página ${pageNumber}`}
-                          isActive={pageNumber === page}
-                          aria-disabled={loading}
-                          tabIndex={loading ? -1 : undefined}
-                          className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-                          onClick={event => {
-                            event.preventDefault();
-                            handlePageChange(pageNumber);
-                          }}
+                        <span className="text-foreground font-medium line-clamp-1 flex-1 min-w-0 whitespace-normal">
+                          {transaction.description}
+                        </span>
+                      </TableCell>
+                      <TableCell className="w-32 h-fit p-0 my-auto shrink-0 flex justify-center">
+                        {formatDate(transaction.date)}
+                      </TableCell>
+                      <TableCell className="w-44 h-fit p-0 my-auto shrink-0 flex justify-center">
+                        <Badge
+                          color={
+                            transaction.category.color as keyof typeof colors
+                          }
+                          title={transaction.category.title}
+                        />
+                      </TableCell>
+                      <TableCell className="w-24 h-fit p-0 my-auto shrink-0 flex justify-center">
+                        <TransactionType type={transaction.type} />
+                      </TableCell>
+                      <TableCell className="h-fit p-0 my-auto w-64 shrink-0 flex justify-end">
+                        <TransactionValue
+                          value={transaction.amount}
+                          type={transaction.type}
+                        />
+                      </TableCell>
+                      <TableCell className="flex items-center gap-2 h-fit my-auto p-0 w-24 shrink-0 flex justify-center">
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          disabled={loadingDelete}
+                          onClick={() =>
+                            handleDeleteTransaction(transaction.id)
+                          }
+                          className="text-destructive"
                         >
-                          {pageNumber}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ))}
+                          <TrashIcon />
+                        </Button>
 
-                    <PaginationItem>
-                      <PaginationNext
-                        href="#"
-                        size="icon"
-                        aria-disabled={nextDisabled}
-                        tabIndex={nextDisabled ? -1 : undefined}
-                        className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-                        onClick={event => {
-                          event.preventDefault();
-                          handlePageChange(page + 1);
-                        }}
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              </TableRow>
-            </TableFooter>
-          </Table>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleEditTransaction(transaction)}
+                        >
+                          <SquarePenIcon />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+
+                <TableFooter className="flex gap-6 w-full px-6 py-4 bg-white rounded-b-xl">
+                  <TableRow className="flex items-center justify-between gap-6 w-full">
+                    <span className="shrink-0">
+                      {firstResult} a {lastResult} | {total} resultados
+                    </span>
+
+                    <Pagination className="justify-end">
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious
+                            href="#"
+                            size="icon"
+                            aria-disabled={previousDisabled}
+                            tabIndex={previousDisabled ? -1 : undefined}
+                            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                            onClick={event => {
+                              event.preventDefault();
+                              handlePageChange(page - 1);
+                            }}
+                          />
+                        </PaginationItem>
+
+                        {visiblePages.map(pageNumber => (
+                          <PaginationItem key={pageNumber}>
+                            <PaginationLink
+                              href="#"
+                              aria-label={`Ir para a página ${pageNumber}`}
+                              isActive={pageNumber === page}
+                              aria-disabled={loading}
+                              tabIndex={loading ? -1 : undefined}
+                              className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                              onClick={event => {
+                                event.preventDefault();
+                                handlePageChange(pageNumber);
+                              }}
+                            >
+                              {pageNumber}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ))}
+
+                        <PaginationItem>
+                          <PaginationNext
+                            href="#"
+                            size="icon"
+                            aria-disabled={nextDisabled}
+                            tabIndex={nextDisabled ? -1 : undefined}
+                            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                            onClick={event => {
+                              event.preventDefault();
+                              handlePageChange(page + 1);
+                            }}
+                          />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  </TableRow>
+                </TableFooter>
+              </Table>
+            )}
+          </>
         )}
       </div>
     </AuthLayout>
