@@ -4,11 +4,13 @@ import {
   CircleArrowDownIcon,
   CircleArrowUpIcon,
   PlusIcon,
+  SquareDashedPlusIcon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import type { DashboardSummary, TransactionSummary } from '@/@types';
 import { Badge } from '@/components/badge';
+import { CategoryDialog } from '@/components/dialogs/category.dialog';
 import { TransactionDialog } from '@/components/dialogs/transaction.dialog';
 import { Tile } from '@/components/tile';
 import { TransactionValue } from '@/components/transaction-value';
@@ -25,8 +27,10 @@ import { getCategoryIcon } from '@/utils/get-category-icon';
 import { mountDashboardSummary } from '@/utils/mount-dashboard-summary';
 
 export const DashboardPage = () => {
-  const { data, loading, refetch } =
-    useQuery<DashboardSummary>(GET_DASHBOARD_DATA);
+  const { data, loading, refetch } = useQuery<DashboardSummary>(
+    GET_DASHBOARD_DATA,
+    { fetchPolicy: 'cache-and-network' }
+  );
 
   const summaryItems = generateArray(3);
 
@@ -89,7 +93,7 @@ export const DashboardPage = () => {
         {/* Transactions */}
         {loading ? (
           <div className="w-full lg:col-span-2 h-122 bg-border animate-pulse rounded-xl" />
-        ) : (
+        ) : transactions.length ? (
           <Card className="w-full lg:col-span-2 p-0 gap-0">
             <CardHeader className="flex items-center justify-between pl-6 pr-2 py-5 border-b">
               <CardTitle className="text-xs text-muted-foreground font-medium uppercase">
@@ -161,12 +165,26 @@ export const DashboardPage = () => {
               </div>
             </CardContent>
           </Card>
+        ) : (
+          <div className="flex flex-col items-center border border-gray-300 border-dashed rounded-md justify-center gap-4 w-full py-20 lg:col-span-2">
+            <SquareDashedPlusIcon className="size-8 text-muted-foreground" />
+
+            <p className="text-muted-foreground text-sm">
+              Nenhuma transação encontrada
+            </p>
+
+            <TransactionDialog onComplete={handleComplete}>
+              <Button variant="link" className="text-sm">
+                <PlusIcon /> Nova transação
+              </Button>
+            </TransactionDialog>
+          </div>
         )}
 
         {/* Categories */}
         {loading ? (
           <div className="w-full h-70 bg-border animate-pulse rounded-xl" />
-        ) : (
+        ) : categories.length ? (
           <Card className="w-full p-0 gap-0 h-fit">
             <CardHeader className="flex items-center justify-between pl-6 pr-2 py-5 border-b">
               <CardTitle className="text-xs text-muted-foreground font-medium uppercase">
@@ -205,6 +223,20 @@ export const DashboardPage = () => {
               ))}
             </CardContent>
           </Card>
+        ) : (
+          <div className="flex flex-col items-center border border-gray-300 border-dashed rounded-md justify-center gap-4 w-full py-20">
+            <SquareDashedPlusIcon className="size-8 text-muted-foreground" />
+
+            <p className="text-muted-foreground text-sm">
+              Nenhuma categoria encontrada
+            </p>
+
+            <CategoryDialog onComplete={handleComplete}>
+              <Button variant="link" className="text-sm">
+                <PlusIcon /> Nova categoria
+              </Button>
+            </CategoryDialog>
+          </div>
         )}
       </div>
     </AuthLayout>

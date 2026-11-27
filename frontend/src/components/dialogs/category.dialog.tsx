@@ -59,6 +59,10 @@ export const CategoryDialog = (props: CategoryDialogProps) => {
   const [createCategory, { loading: loadingCreate }] = useMutation(
     CREATE_CATEGORY,
     {
+      update(cache) {
+        // The transaction selector reads listCategories without filters.
+        cache.evict({ id: 'ROOT_QUERY', fieldName: 'listCategories', args: {} });
+      },
       onCompleted: () => {
         toast.success('Categoria criada com sucesso');
         onOpenChange?.(false);
