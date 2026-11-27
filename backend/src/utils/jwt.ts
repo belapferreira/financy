@@ -3,6 +3,7 @@ import jwt, { Secret, SignOptions } from 'jsonwebtoken';
 export interface JwtPayload {
   id: string;
   email: string;
+  type: 'access' | 'refresh';
 }
 
 export const signJwt = (payload: JwtPayload, expiresIn?: string) => {

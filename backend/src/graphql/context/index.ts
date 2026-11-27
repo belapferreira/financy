@@ -25,7 +25,9 @@ export const buildContext = async ({
     try {
       const payload = verifyJwt(token) as JwtPayload;
 
-      user = payload.id;
+      if (payload.type === 'access' && typeof payload.id === 'string') {
+        user = payload.id;
+      }
     } catch (error) {
       console.error('Error verifying JWT:', error);
     }

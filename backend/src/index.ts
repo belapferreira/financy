@@ -1,8 +1,10 @@
 import 'reflect-metadata';
+import 'dotenv/config';
 
 import { ApolloServer } from '@apollo/server';
 import { unwrapResolverError } from '@apollo/server/errors';
 import { expressMiddleware } from '@as-integrations/express5';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import { buildSchema } from 'type-graphql';
@@ -13,6 +15,7 @@ import { CategoryResolver } from './resolvers/category.resolver.js';
 import { TransactionResolver } from './resolvers/transaction.resolver.js';
 import { UserResolver } from './resolvers/user.resolver.js';
 import { AppError } from './services/errors/app-errors.js';
+import { parseOrigins } from './utils/parse-origins.js';
 
 async function bootstrap() {
   const app = express();
@@ -53,8 +56,10 @@ async function bootstrap() {
   app.use(
     '/graphql',
     cors({
-      origin: ['http://localhost:5173', 'http://192.168.1.44:5173'],
+      origin: parseOrigins(process.env.CORS_ORIGINS),
+      credentials: true,
     }),
+    cookieParser(),
     express.json(),
     expressMiddleware(server, {
       context: buildContext,

@@ -19,7 +19,6 @@ export interface LoginInput {
 export interface RegisterResponse {
   register: {
     token: string;
-    refreshToken: string;
     user: User;
   };
 }
@@ -27,7 +26,6 @@ export interface RegisterResponse {
 export interface LoginResponse {
   login: {
     token: string;
-    refreshToken: string;
     user: User;
   };
 }

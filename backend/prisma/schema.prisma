@@ -54,8 +54,36 @@ model User {
   createdAt    DateTime      @default(now())
   transactions Transaction[]
   categories   Category[]
+  sessions     AuthSession[]
 
   @@map("users")
+}
+
+model AuthSession {
+  id        String    @id @default(uuid())
+  userId    String
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+  expiresAt DateTime
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokens RefreshToken[]
+
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  sessionId String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  session AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("refresh_tokens")
 }
 
 model Transaction {
