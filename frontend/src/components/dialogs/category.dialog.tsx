@@ -60,8 +60,12 @@ export const CategoryDialog = (props: CategoryDialogProps) => {
     CREATE_CATEGORY,
     {
       update(cache) {
-        // The transaction selector reads listCategories without filters.
-        cache.evict({ id: 'ROOT_QUERY', fieldName: 'listCategories', args: {} });
+        // The transaction selector reads listCategoriesOptions.
+        cache.evict({
+          id: 'ROOT_QUERY',
+          fieldName: 'listCategoriesOptions',
+          args: {},
+        });
       },
       onCompleted: () => {
         toast.success('Categoria criada com sucesso');
@@ -78,6 +82,14 @@ export const CategoryDialog = (props: CategoryDialogProps) => {
   const [updateCategory, { loading: loadingUpdate }] = useMutation(
     UPDATE_CATEGORY,
     {
+      update(cache) {
+        // The transaction selector reads listCategoriesOptions.
+        cache.evict({
+          id: 'ROOT_QUERY',
+          fieldName: 'listCategoriesOptions',
+          args: {},
+        });
+      },
       onCompleted: () => {
         toast.success('Categoria atualizada com sucesso');
         onOpenChange?.(false);

@@ -7,8 +7,9 @@ import {
   SquareDashedPlusIcon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 
-import type { DashboardSummary, TransactionSummary } from '@/@types';
+import type { DashboardSummary } from '@/@types';
 import { Badge } from '@/components/badge';
 import { CategoryDialog } from '@/components/dialogs/category.dialog';
 import { TransactionDialog } from '@/components/dialogs/transaction.dialog';
@@ -34,15 +35,19 @@ export const DashboardPage = () => {
 
   const summaryItems = generateArray(3);
 
-  const { summary } = loading
-    ? { summary: [] }
-    : mountDashboardSummary(data?.transactionsSummary as TransactionSummary);
+  const { summary } = data?.transactionsSummary
+    ? mountDashboardSummary(data.transactionsSummary)
+    : { summary: [] };
 
   const transactions = data?.recentTransactions.items || [];
   const categories = data?.listCategories.items || [];
 
-  const handleComplete = () => {
-    refetch();
+  const handleComplete = async () => {
+    try {
+      await refetch();
+    } catch {
+      toast.error('Não foi possível atualizar o painel');
+    }
   };
 
   return (

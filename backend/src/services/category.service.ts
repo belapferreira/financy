@@ -88,6 +88,18 @@ export class CategoryService {
     };
   }
 
+  async listCategoriesOptions(userId: string) {
+    const categories = await prismaClient.category.findMany({
+      where: { userId },
+      orderBy: [{ title: 'asc' }, { id: 'asc' }],
+    });
+
+    return categories.map(category => ({
+      id: category.id,
+      title: category.title,
+    }));
+  }
+
   async updateCategory(id: string, data: UpdateCategoryInput, userId: string) {
     const category = await prismaClient.category.findUnique({
       where: { id, userId },

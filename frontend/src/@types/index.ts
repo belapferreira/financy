@@ -46,6 +46,11 @@ export interface CategoryList {
   totalPages: number;
 }
 
+export interface CategoryOptions {
+  id: string;
+  title: string;
+}
+
 export interface Transaction {
   id: string;
   type: 'income' | 'expense';

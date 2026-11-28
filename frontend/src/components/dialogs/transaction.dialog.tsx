@@ -7,7 +7,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type z from 'zod';
 
-import type { CategoryList, Transaction } from '@/@types';
+import type { CategoryOptions, Transaction } from '@/@types';
 import { Field } from '@/components/form/field';
 import { Input } from '@/components/form/input';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,7 @@ import {
   CREATE_TRANSACTION,
   UPDATE_TRANSACTION,
 } from '@/lib/graphql/mutations/transactions';
-import { LIST_CATEGORIES } from '@/lib/graphql/queries/categories';
+import { LIST_CATEGORIES_OPTIONS } from '@/lib/graphql/queries/categories';
 import { formatDate } from '@/utils/format-date';
 
 import { CurrencyInput } from '../form/currency-input';
@@ -78,10 +78,9 @@ export const TransactionDialog = (props: TransactionDialogProps) => {
 
   const { handleSubmit, register, formState, watch, reset } = form;
 
-  const { data: categoriesData } = useQuery<{ listCategories: CategoryList }>(
-    LIST_CATEGORIES,
-    !categoryOptions?.length ? {} : skipToken
-  );
+  const { data: categoriesData } = useQuery<{
+    listCategoriesOptions: CategoryOptions[];
+  }>(LIST_CATEGORIES_OPTIONS, !categoryOptions?.length ? {} : skipToken);
 
   const [createTransaction, { loading: loadingCreate }] = useMutation(
     CREATE_TRANSACTION,
@@ -118,7 +117,7 @@ export const TransactionDialog = (props: TransactionDialogProps) => {
 
   const categories = categoryOptions?.length
     ? categoryOptions
-    : categoriesData?.listCategories?.items.map(category => ({
+    : categoriesData?.listCategoriesOptions?.map(category => ({
         value: category.id,
         label: category.title,
       })) || [];

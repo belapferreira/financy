@@ -47,6 +47,11 @@ type CategoryModel {
   userId: String!
 }
 
+type CategoryOptions {
+  id: ID!
+  title: String!
+}
+
 type CategoryPageModel {
   items: [CategoryModel!]!
   total: Int!
@@ -115,6 +120,7 @@ type Query {
   getTransactionSummary: TransactionSummaryModel!
   getUser(id: String!): UserModel!
   listCategories(filters: ListCategoriesFilterInput): CategoryPageModel!
+  listCategoriesOptions: [CategoryOptions!]!
   listTransactions(filters: ListTransactionsFilterInput): TransactionPageModel!
 }
 

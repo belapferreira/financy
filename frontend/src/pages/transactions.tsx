@@ -11,7 +11,7 @@ import type { DateRange } from 'react-day-picker';
 import { toast } from 'sonner';
 import { useDebouncedCallback } from 'use-debounce';
 
-import type { CategoryList, Transaction, TransactionList } from '@/@types';
+import type { CategoryOptions, Transaction, TransactionList } from '@/@types';
 import { Badge } from '@/components/badge';
 import { TransactionDialog } from '@/components/dialogs/transaction.dialog';
 import { Field } from '@/components/form/field';
@@ -54,7 +54,7 @@ import {
 import { type colors, typeOptions } from '@/constants';
 import { AuthLayout } from '@/layouts/auth.layout';
 import { DELETE_TRANSACTION } from '@/lib/graphql/mutations/transactions';
-import { LIST_CATEGORIES } from '@/lib/graphql/queries/categories';
+import { LIST_CATEGORIES_OPTIONS } from '@/lib/graphql/queries/categories';
 import { LIST_TRANSACTIONS } from '@/lib/graphql/queries/transactions';
 import { cn } from '@/utils/cn';
 import { formatDate } from '@/utils/format-date';
@@ -74,9 +74,9 @@ export const TransactionsPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedDateRange, setSelectedDateRange] = useState<DateRange>();
 
-  const { data: categories } = useQuery<{ listCategories: CategoryList }>(
-    LIST_CATEGORIES
-  );
+  const { data: categories } = useQuery<{
+    listCategoriesOptions: CategoryOptions[];
+  }>(LIST_CATEGORIES_OPTIONS);
 
   const { data, loading, refetch } = useQuery<{
     listTransactions: TransactionList;
@@ -94,13 +94,28 @@ export const TransactionsPage = () => {
     },
   });
 
+  const handleComplete = async () => {
+    try {
+      const { data: refreshed } = await refetch();
+      if (!refreshed) return;
+
+      const lastPage = Math.max(1, refreshed.listTransactions.totalPages);
+
+      setPage(currentPage =>
+        currentPage === page ? Math.min(currentPage, lastPage) : currentPage
+      );
+    } catch {
+      toast.error('Não foi possível atualizar a lista de transações');
+    }
+  };
+
   const [deleteTransaction, { loading: loadingDelete }] = useMutation(
     DELETE_TRANSACTION,
     {
       onCompleted: () => {
-        refetch();
         setSelectedTransaction(null);
         toast.success('Transação deletada com sucesso');
+        void handleComplete();
       },
       onError: () => {
         toast.error('Erro ao deletar transação');
@@ -109,7 +124,7 @@ export const TransactionsPage = () => {
   );
 
   const categoryOptions =
-    categories?.listCategories?.items?.map(category => ({
+    categories?.listCategoriesOptions?.map(category => ({
       value: category.id,
       label: category.title,
     })) || [];
@@ -176,10 +191,6 @@ export const TransactionsPage = () => {
     }
   };
 
-  const handleComplete = () => {
-    refetch();
-  };
-
   const handleDeleteTransaction = (id: string) => {
     deleteTransaction({ variables: { id } });
   };
@@ -229,6 +240,7 @@ export const TransactionsPage = () => {
               <Select
                 items={typeOptions}
                 onValueChange={value => {
+                  setPage(1);
                   setSelectedType(value as string | null);
                 }}
                 value={selectedType || 'all'}
@@ -254,6 +266,7 @@ export const TransactionsPage = () => {
               <Select
                 items={categoryFilterOptions}
                 onValueChange={value => {
+                  setPage(1);
                   setSelectedCategory(value as string | null);
                 }}
                 value={selectedCategory || 'all'}
@@ -280,7 +293,7 @@ export const TransactionsPage = () => {
                 <PopoverTrigger
                   render={
                     <button
-                      disabled={!transactions.length}
+                      type="button"
                       className={cn(
                         'flex items-center px-2.5 flex-1 text-gray-400 h-12 border border-input rounded-lg shrink-0 min-h-12 max-h-12',
                         selectedDateRange?.from && 'text-foreground'
@@ -301,7 +314,10 @@ export const TransactionsPage = () => {
                   <Calendar
                     mode="range"
                     selected={selectedDateRange}
-                    onSelect={setSelectedDateRange}
+                    onSelect={value => {
+                      setPage(1);
+                      setSelectedDateRange(value);
+                    }}
                     numberOfMonths={2}
                     defaultMonth={selectedDateRange?.from}
                   />

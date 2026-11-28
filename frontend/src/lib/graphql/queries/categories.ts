@@ -11,6 +11,17 @@ export const LIST_CATEGORIES = gql`
         color
         transactionsCount
       }
+      total
+      totalPages
+    }
+  }
+`;
+
+export const LIST_CATEGORIES_OPTIONS = gql`
+  query ListCategoriesOptions {
+    listCategoriesOptions {
+      id
+      title
     }
   }
 `;

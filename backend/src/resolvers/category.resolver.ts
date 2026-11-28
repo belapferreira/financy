@@ -15,7 +15,11 @@ import {
 } from '../dtos/input/category.input.js';
 import { GraphqlUser } from '../graphql/decorators/user.decorator.js';
 import { IsAuth } from '../middleware/auth.middleware.js';
-import { CategoryModel, CategoryPageModel } from '../models/category.model.js';
+import {
+  CategoryModel,
+  CategoryOptions,
+  CategoryPageModel,
+} from '../models/category.model.js';
 import { UserModel } from '../models/user.model.js';
 import { CategoryService } from '../services/category.service.js';
 import { UserService } from '../services/user.service.js';
@@ -41,6 +45,13 @@ export class CategoryResolver {
     filters?: ListCategoriesFilterInput | null
   ): Promise<CategoryPageModel> {
     return this.categoryService.listCategories(user.id, filters ?? null);
+  }
+
+  @Query(() => [CategoryOptions])
+  async listCategoriesOptions(
+    @GraphqlUser() user: UserModel
+  ): Promise<CategoryOptions[]> {
+    return this.categoryService.listCategoriesOptions(user.id);
   }
 
   @Mutation(() => CategoryModel)

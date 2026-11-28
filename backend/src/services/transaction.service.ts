@@ -9,6 +9,14 @@ import { ResourceNotFoundError } from './errors/resource-not-found.js';
 
 export class TransactionService {
   async createTransaction(data: CreateTransactionInput, userId: string) {
+    const category = await prismaClient.category.findUnique({
+      where: { id: data.categoryId, userId },
+    });
+
+    if (!category) {
+      throw new ResourceNotFoundError('Category');
+    }
+
     const transaction = await prismaClient.transaction.create({
       data: {
         type: data.type,
@@ -168,6 +176,16 @@ export class TransactionService {
 
     if (!transaction) {
       throw new ResourceNotFoundError('Transaction');
+    }
+
+    if (data.categoryId && data.categoryId !== transaction.categoryId) {
+      const category = await prismaClient.category.findUnique({
+        where: { id: data.categoryId, userId },
+      });
+
+      if (!category) {
+        throw new ResourceNotFoundError('Category');
+      }
     }
 
     const updatedTransaction = await prismaClient.transaction.update({

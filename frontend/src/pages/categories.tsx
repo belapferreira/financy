@@ -23,6 +23,8 @@ import { generateArray } from '@/utils/generate-array';
 import { getCategoryIcon } from '@/utils/get-category-icon';
 import { mountCategoriesSummary } from '@/utils/mount-categories-summary';
 
+const PAGE_SIZE = 12;
+
 export const CategoriesPage = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedCategory, setSelectedCategory] =
@@ -31,16 +33,34 @@ export const CategoriesPage = () => {
   const categorySummaryItems = generateArray(3);
   const categoryItems = generateArray(8);
 
-  const { data, loading, refetch } = useQuery<{ listCategories: CategoryList }>(
-    LIST_CATEGORIES
-  );
+  const { data, loading, refetch, fetchMore } = useQuery<{
+    listCategories: CategoryList;
+  }>(LIST_CATEGORIES, {
+    variables: { filters: { page: 1, pageSize: PAGE_SIZE } },
+  });
+
+  const handleComplete = async () => {
+    try {
+      await refetch();
+    } catch {
+      toast.error('Não foi possível atualizar a lista de categorias');
+    }
+  };
 
   const [deleteCategory, { loading: loadingDelete }] = useMutation(
     DELETE_CATEGORY,
     {
+      update(cache) {
+        // The transaction selector reads listCategoriesOptions.
+        cache.evict({
+          id: 'ROOT_QUERY',
+          fieldName: 'listCategoriesOptions',
+          args: {},
+        });
+      },
       onCompleted: () => {
-        refetch();
         toast.success('Categoria deletada com sucesso');
+        void handleComplete();
       },
       onError: () => {
         toast.error('Erro ao deletar categoria');
@@ -49,7 +69,34 @@ export const CategoriesPage = () => {
   );
 
   const categories = data?.listCategories?.items || [];
+  const totalCategories = data?.listCategories?.total || 0;
+  const hasMore = !!categories && categories.length < totalCategories;
+
   const { categoriesSummary } = mountCategoriesSummary(categories);
+
+  const handleLoadMore = () => {
+    if (hasMore) {
+      fetchMore({
+        variables: {
+          filters: {
+            page: Math.ceil(categories.length / PAGE_SIZE) + 1,
+            pageSize: PAGE_SIZE,
+          },
+        },
+        updateQuery: (prev, { fetchMoreResult }) => {
+          return {
+            listCategories: {
+              ...fetchMoreResult.listCategories,
+              items: [
+                ...(prev.listCategories?.items || []),
+                ...(fetchMoreResult.listCategories?.items || []),
+              ],
+            },
+          };
+        },
+      });
+    }
+  };
 
   const handleEditCategory = (category: Partial<Category>) => {
     setSelectedCategory(category as Category);
@@ -62,10 +109,6 @@ export const CategoriesPage = () => {
     if (!open) {
       setSelectedCategory(null);
     }
-  };
-
-  const handleComplete = () => {
-    refetch();
   };
 
   const handleDeleteCategory = (id: string) => {
@@ -161,77 +204,85 @@ export const CategoriesPage = () => {
         ) : (
           <>
             {categories.length ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
-                {categories.map(
-                  ({
-                    id,
-                    color,
-                    icon,
-                    title,
-                    description,
-                    transactionsCount,
-                  }) => (
-                    <Card key={id} className="p-0">
-                      <CardContent className="flex flex-col gap-5 p-6">
-                        <div className="flex items-center justify-between">
-                          <Tile
-                            icon={getCategoryIcon(icon)}
-                            color={color as keyof typeof colors}
-                          />
+              <div className="flex flex-col gap-6 w-full">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                  {categories.map(
+                    ({
+                      id,
+                      color,
+                      icon,
+                      title,
+                      description,
+                      transactionsCount,
+                    }) => (
+                      <Card key={id} className="p-0">
+                        <CardContent className="flex flex-col gap-5 p-6">
+                          <div className="flex items-center justify-between">
+                            <Tile
+                              icon={getCategoryIcon(icon)}
+                              color={color as keyof typeof colors}
+                            />
 
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              disabled={loadingDelete}
-                              onClick={() => handleDeleteCategory(id)}
-                              className="text-destructive"
-                            >
-                              <TrashIcon />
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                disabled={loadingDelete}
+                                onClick={() => handleDeleteCategory(id)}
+                                className="text-destructive"
+                              >
+                                <TrashIcon />
+                              </Button>
 
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              onClick={() =>
-                                handleEditCategory({
-                                  id,
-                                  color,
-                                  icon,
-                                  title,
-                                  description,
-                                  transactionsCount,
-                                })
-                              }
-                            >
-                              <SquarePenIcon />
-                            </Button>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() =>
+                                  handleEditCategory({
+                                    id,
+                                    color,
+                                    icon,
+                                    title,
+                                    description,
+                                    transactionsCount,
+                                  })
+                                }
+                              >
+                                <SquarePenIcon />
+                              </Button>
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="flex flex-col pb-5">
-                          <span className="text-foreground font-semibold">
-                            {title}
-                          </span>
-                          <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
-                            {description}
-                          </span>
-                        </div>
+                          <div className="flex flex-col pb-5">
+                            <span className="text-foreground font-semibold">
+                              {title}
+                            </span>
+                            <span className="text-muted-foreground text-sm whitespace-normal line-clamp-1">
+                              {description}
+                            </span>
+                          </div>
 
-                        <div className="flex items-center justify-between gap-2 w-full">
-                          <Badge
-                            title={title}
-                            color={color as keyof typeof colors}
-                          />
+                          <div className="flex items-center justify-between gap-2 w-full">
+                            <Badge
+                              title={title}
+                              color={color as keyof typeof colors}
+                            />
 
-                          <span className="text-muted-foreground text-sm">
-                            {transactionsCount}{' '}
-                            {transactionsCount > 1 ? 'itens' : 'item'}
-                          </span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )
+                            <span className="text-muted-foreground text-sm">
+                              {transactionsCount}{' '}
+                              {transactionsCount > 1 ? 'itens' : 'item'}
+                            </span>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )
+                  )}
+                </div>
+
+                {hasMore && (
+                  <Button variant="link" onClick={handleLoadMore}>
+                    Mais categorias
+                  </Button>
                 )}
               </div>
             ) : (

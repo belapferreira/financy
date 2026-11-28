@@ -46,3 +46,12 @@ export class CategoryPageModel {
   @Field(() => Int)
   totalPages!: number;
 }
+
+@ObjectType()
+export class CategoryOptions {
+  @Field(() => ID)
+  id!: string;
+
+  @Field(() => String)
+  title!: string;
+}
