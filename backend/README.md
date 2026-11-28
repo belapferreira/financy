@@ -100,6 +100,14 @@ cd financy/backend
    Pass the configuration path explicitly because this project names its Prisma
    configuration file `prisma7.config.ts`.
 
+   If Prisma prints `Schema engine error:` with no details on Windows, clear the
+   `RUST_LOG` override in your PowerShell session and retry.
+
+   ```powershell
+   Remove-Item Env:RUST_LOG -ErrorAction SilentlyContinue
+   npx prisma migrate deploy --config ./prisma7.config.ts
+   ```
+
 5. Start the development server:
 
    ```bash
