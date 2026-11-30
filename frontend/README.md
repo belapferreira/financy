@@ -9,6 +9,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white">
   <img alt="GraphQL" src="https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white">
+  <img alt="Package license" src="https://img.shields.io/badge/license-MIT-49AA26">
 </p>
 
 <p align="center">
@@ -123,6 +124,4 @@ state and validation.
 
 ### :memo: License
 
-The [backend package](../backend/package.json) declares the **ISC** license. The
-[frontend package](./package.json) has no license declaration, and the repository
-has no shared license file.
+The frontend is licensed under the [MIT License](../LICENSE).
