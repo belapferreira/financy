@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import type { Category, CategoryList } from '@/@types';
 import { Badge } from '@/components/badge';
 import { CategoryDialog } from '@/components/dialogs/category.dialog';
+import { DeleteCategoryDialog } from '@/components/dialogs/delete-category.dialog';
 import { Tile } from '@/components/tile';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,6 +30,10 @@ export const CategoriesPage = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<Partial<Category> | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<Pick<
+    Category,
+    'id' | 'title'
+  > | null>(null);
 
   const categorySummaryItems = generateArray(3);
   const categoryItems = generateArray(8);
@@ -51,14 +56,18 @@ export const CategoriesPage = () => {
     DELETE_CATEGORY,
     {
       update(cache) {
-        // The transaction selector reads listCategoriesOptions.
-        cache.evict({
-          id: 'ROOT_QUERY',
-          fieldName: 'listCategoriesOptions',
-          args: {},
-        });
+        // Deleting a category also removes its transactions and their totals.
+        for (const fieldName of [
+          'listCategories',
+          'listCategoriesOptions',
+          'listTransactions',
+          'getTransactionSummary',
+        ]) {
+          cache.evict({ id: 'ROOT_QUERY', fieldName });
+        }
       },
       onCompleted: () => {
+        setCategoryToDelete(null);
         toast.success('Categoria deletada com sucesso');
         void handleComplete();
       },
@@ -111,8 +120,10 @@ export const CategoriesPage = () => {
     }
   };
 
-  const handleDeleteCategory = (id: string) => {
-    deleteCategory({ variables: { id } });
+  const handleDeleteCategory = () => {
+    if (categoryToDelete && !loadingDelete) {
+      void deleteCategory({ variables: { id: categoryToDelete.id } });
+    }
   };
 
   return (
@@ -228,7 +239,10 @@ export const CategoriesPage = () => {
                                 variant="outline"
                                 size="icon"
                                 disabled={loadingDelete}
-                                onClick={() => handleDeleteCategory(id)}
+                                aria-label={`Excluir categoria ${title}`}
+                                onClick={() =>
+                                  setCategoryToDelete({ id, title })
+                                }
                                 className="text-destructive"
                               >
                                 <TrashIcon />
@@ -297,6 +311,13 @@ export const CategoriesPage = () => {
           </>
         )}
       </div>
+
+      <DeleteCategoryDialog
+        categoryTitle={categoryToDelete?.title ?? null}
+        isDeleting={loadingDelete}
+        onCancel={() => setCategoryToDelete(null)}
+        onConfirm={handleDeleteCategory}
+      />
     </AuthLayout>
   );
 };

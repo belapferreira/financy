@@ -9,18 +9,24 @@ import { RegisterPage } from './pages/register';
 import { TransactionsPage } from './pages/transactions';
 import { useAuthStore } from './stores/auth';
 
+const HomeRoute = () => {
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+
+  return isAuthenticated ? <DashboardPage /> : <LoginPage />;
+};
+
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
-  const { isAuthenticated } = useAuthStore(state => state);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
   if (isAuthenticated) {
     return <>{children}</>;
   }
 
-  return <Navigate to="/login" replace />;
+  return <Navigate to="/" replace />;
 };
 
 const PublicRoute = ({ children }: { children: ReactNode }) => {
-  const { isAuthenticated } = useAuthStore(state => state);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
   if (!isAuthenticated) {
     return <>{children}</>;
@@ -32,14 +38,8 @@ const PublicRoute = ({ children }: { children: ReactNode }) => {
 export const AppRoutes = () => {
   return (
     <Routes>
-      <Route
-        path="/login"
-        element={
-          <PublicRoute>
-            <LoginPage />
-          </PublicRoute>
-        }
-      />
+      <Route path="/" element={<HomeRoute />} />
+      <Route path="/login" element={<Navigate to="/" replace />} />
       <Route
         path="/register"
         element={
@@ -49,14 +49,6 @@ export const AppRoutes = () => {
         }
       />
 
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
-        }
-      />
       <Route
         path="/transactions"
         element={

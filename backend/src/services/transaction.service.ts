@@ -5,7 +5,29 @@ import {
   UpdateTransactionInput,
 } from '../dtos/input/transaction.input.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { AppError } from './errors/app-errors.js';
 import { ResourceNotFoundError } from './errors/resource-not-found.js';
+
+const categoryWithTransactionCount = {
+  category: {
+    include: {
+      _count: { select: { transactions: true } },
+    },
+  },
+} satisfies Prisma.TransactionInclude;
+
+function withCategoryCount(
+  transaction: Prisma.TransactionGetPayload<{
+    include: typeof categoryWithTransactionCount;
+  }>
+) {
+  const { _count, ...category } = transaction.category;
+
+  return {
+    ...transaction,
+    category: { ...category, transactionsCount: _count.transactions },
+  };
+}
 
 export class TransactionService {
   async createTransaction(data: CreateTransactionInput, userId: string) {
@@ -26,9 +48,10 @@ export class TransactionService {
         categoryId: data.categoryId,
         userId: userId,
       },
+      include: categoryWithTransactionCount,
     });
 
-    return transaction;
+    return withCategoryCount(transaction);
   }
 
   async listTransactions(
@@ -38,8 +61,8 @@ export class TransactionService {
     let page = filters?.page ?? 1;
     let pageSize = filters?.pageSize ?? 10;
 
-    let dateFrom = filters?.dateFrom;
-    let dateTo = filters?.dateTo;
+    const dateFrom = filters?.dateFrom;
+    const dateTo = filters?.dateTo;
 
     if (
       !Number.isInteger(page) ||
@@ -52,9 +75,11 @@ export class TransactionService {
       pageSize = 10;
     }
 
-    if (dateFrom && dateTo && dateFrom >= dateTo) {
-      dateFrom = undefined;
-      dateTo = undefined;
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new AppError(
+        'The start date must be on or before the end date.',
+        'BAD_USER_INPUT'
+      );
     }
 
     const where: Prisma.TransactionWhereInput = { userId };
@@ -86,28 +111,14 @@ export class TransactionService {
         skip: (page - 1) * pageSize,
         take: pageSize,
         orderBy: [{ date: 'desc' }, { id: 'desc' }],
-        include: {
-          category: {
-            include: {
-              _count: {
-                select: { transactions: true },
-              },
-            },
-          },
-        },
+        include: categoryWithTransactionCount,
       }),
 
       prismaClient.transaction.count({ where }),
     ]);
 
     return {
-      items: transactions.map(transaction => ({
-        ...transaction,
-        category: {
-          ...transaction.category,
-          transactionsCount: transaction.category._count.transactions,
-        },
-      })),
+      items: transactions.map(withCategoryCount),
       total,
       totalPages: Math.ceil(total / pageSize),
     };
@@ -128,20 +139,19 @@ export class TransactionService {
 
     const totalBalance = totalIncome - totalExpenses;
 
-    const fullYear = new Date().getFullYear();
-    const month = new Date().getMonth(); // Months are zero-based in JavaScript
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
 
-    const startOfMonth = new Date(fullYear, month, 1);
-    const endOfMonth = new Date(fullYear, month + 1, 0);
+    const startOfMonth = new Date(year, month, 1);
+    const startOfNextMonth = new Date(year, month + 1, 1);
+    const monthlyDates = { gte: startOfMonth, lt: startOfNextMonth };
 
     const currentMonthlyIncome = await prismaClient.transaction.aggregate({
       where: {
         userId,
         type: 'income',
-        date: {
-          gte: startOfMonth,
-          lte: endOfMonth,
-        },
+        date: monthlyDates,
       },
       _sum: { amount: true },
     });
@@ -150,10 +160,7 @@ export class TransactionService {
       where: {
         userId,
         type: 'expense',
-        date: {
-          gte: startOfMonth,
-          lte: endOfMonth,
-        },
+        date: monthlyDates,
       },
       _sum: { amount: true },
     });
@@ -197,9 +204,10 @@ export class TransactionService {
         amount: data.amount,
         categoryId: data.categoryId,
       },
+      include: categoryWithTransactionCount,
     });
 
-    return updatedTransaction;
+    return withCategoryCount(updatedTransaction);
   }
 
   async deleteTransaction(id: string, userId: string) {

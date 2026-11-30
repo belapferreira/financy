@@ -63,7 +63,7 @@ export const RegisterPage = () => {
   };
 
   const handleLogin = () => {
-    navigate('/login');
+    navigate('/');
   };
 
   return (

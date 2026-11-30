@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@apollo/client/react';
+import { endOfDay, startOfDay } from 'date-fns';
 import {
   PlusIcon,
   SearchIcon,
@@ -86,8 +87,12 @@ export const TransactionsPage = () => {
         search: debouncedSearchTerm || undefined,
         type: selectedType !== 'all' ? selectedType : undefined,
         categoryId: selectedCategory !== 'all' ? selectedCategory : undefined,
-        dateFrom: selectedDateRange?.from?.toISOString() || undefined,
-        dateTo: selectedDateRange?.to?.toISOString() || undefined,
+        dateFrom: selectedDateRange?.from
+          ? startOfDay(selectedDateRange.from).toISOString()
+          : undefined,
+        dateTo: selectedDateRange?.to
+          ? endOfDay(selectedDateRange.to).toISOString()
+          : undefined,
         page,
         pageSize: PAGE_SIZE,
       },
