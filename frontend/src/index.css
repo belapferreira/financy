@@ -1,13 +1,13 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   /* Brand */
-  --color-brand-dark: oklch(36.665% 0.07934 154.800);
+  --color-brand-dark: oklch(36.665% 0.07934 154.8);
   --color-brand-base: oklch(48.144% 0.10432 154.782);
 
   /* Grayscale */
@@ -26,10 +26,10 @@
 
   /* Feedback */
   --color-danger: oklch(63.683% 0.20785 25.331);
-  --color-success: oklch(66.255% 0.14820 158.456);
+  --color-success: oklch(66.255% 0.1482 158.456);
 
   /* Blue */
-  --color-blue-dark: oklch(48.820% 0.21717 264.376);
+  --color-blue-dark: oklch(48.82% 0.21717 264.376);
   --color-blue-base: oklch(54.615% 0.21521 262.881);
   --color-blue-light: oklch(93.192% 0.03159 255.585);
 
@@ -41,17 +41,17 @@
   /* Pink */
   --color-pink-dark: oklch(52.459% 0.19895 3.958);
   --color-pink-base: oklch(59.165% 0.21798 0.584);
-  --color-pink-light: oklch(94.820% 0.02764 342.258);
+  --color-pink-light: oklch(94.82% 0.02764 342.258);
 
   /* Red */
   --color-red-dark: oklch(50.542% 0.19049 27.518);
-  --color-red-base: oklch(57.710% 0.21516 27.325);
-  --color-red-light: oklch(93.564% 0.03090 17.717);
+  --color-red-base: oklch(57.71% 0.21516 27.325);
+  --color-red-light: oklch(93.564% 0.0309 17.717);
 
   /* Orange */
   --color-orange-dark: oklch(55.343% 0.17386 38.402);
   --color-orange-base: oklch(64.607% 0.19433 41.116);
-  --color-orange-light: oklch(95.420% 0.03715 75.164);
+  --color-orange-light: oklch(95.42% 0.03715 75.164);
 
   /* Yellow */
   --color-yellow-dark: oklch(55.378% 0.12068 66.442);
@@ -59,10 +59,9 @@
   --color-yellow-light: oklch(95.815% 0.05448 102.999);
 
   /* Green */
-  --color-green-dark: oklch(52.730% 0.13710 150.069);
+  --color-green-dark: oklch(52.73% 0.1371 150.069);
   --color-green-base: oklch(62.705% 0.16991 149.214);
-  --color-green-light: oklch(96.158% 0.03529 157.030);
-
+  --color-green-light: oklch(96.158% 0.03529 157.03);
 
   --font-heading: var(--font-sans);
   --font-sans: 'Inter Variable', sans-serif;
@@ -180,11 +179,11 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply bg-background text-foreground;
-    }
+  }
   html {
     @apply font-sans;
-    }
+  }
 }

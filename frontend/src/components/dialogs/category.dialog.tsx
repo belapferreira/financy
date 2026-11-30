@@ -2,7 +2,7 @@ import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from 'cn';
 import type { ComponentProps, ReactNode } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import type z from 'zod';
 
@@ -54,7 +54,7 @@ export const CategoryDialog = (props: CategoryDialogProps) => {
     },
   });
 
-  const { handleSubmit, register, formState, watch, reset } = form;
+  const { control, handleSubmit, register, formState, reset } = form;
 
   const [createCategory, { loading: loadingCreate }] = useMutation(
     CREATE_CATEGORY,
@@ -102,8 +102,10 @@ export const CategoryDialog = (props: CategoryDialogProps) => {
     }
   );
 
-  const selectedColor = watch('color');
-  const selectedIcon = watch('icon');
+  const [selectedColor, selectedIcon] = useWatch({
+    control,
+    name: ['color', 'icon'],
+  });
 
   const onCreateCategory = async (data: FormData) => {
     const icon = data.icon.replaceAll('-', '_');

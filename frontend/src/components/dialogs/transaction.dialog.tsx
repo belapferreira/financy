@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from 'cn';
 import { CircleArrowDownIcon, CircleArrowUpIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import type z from 'zod';
 
@@ -76,7 +76,7 @@ export const TransactionDialog = (props: TransactionDialogProps) => {
     },
   });
 
-  const { handleSubmit, register, formState, watch, reset } = form;
+  const { control, handleSubmit, register, formState, reset } = form;
 
   const { data: categoriesData } = useQuery<{
     listCategoriesOptions: CategoryOptions[];
@@ -112,8 +112,10 @@ export const TransactionDialog = (props: TransactionDialogProps) => {
     }
   );
 
-  const selectedType = watch('type');
-  const selectedDate = watch('date');
+  const [selectedType, selectedDate] = useWatch({
+    control,
+    name: ['type', 'date'],
+  });
 
   const categories = categoryOptions?.length
     ? categoryOptions
