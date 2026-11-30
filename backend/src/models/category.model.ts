@@ -36,6 +36,18 @@ export class CategoryModel {
 }
 
 @ObjectType()
+export class CategorySummaryItem {
+  @Field(() => String)
+  title!: string;
+
+  @Field(() => String)
+  icon!: string;
+
+  @Field(() => Int)
+  transactionsCount!: number;
+}
+
+@ObjectType()
 export class CategoryPageModel {
   @Field(() => [CategoryModel])
   items!: CategoryModel[];
@@ -45,6 +57,12 @@ export class CategoryPageModel {
 
   @Field(() => Int)
   totalPages!: number;
+
+  @Field(() => Int)
+  totalTransactions!: number;
+
+  @Field(() => CategorySummaryItem, { nullable: true })
+  mostUsedCategory!: CategorySummaryItem | null;
 }
 
 @ObjectType()

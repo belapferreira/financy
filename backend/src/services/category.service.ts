@@ -39,53 +39,68 @@ export class CategoryService {
       pageSize = 10;
     }
 
-    const [categories, totalCategories, counts, amounts] =
-      await prismaClient.$transaction([
-        prismaClient.category.findMany({
-          where: { userId },
-          skip: (page - 1) * pageSize,
-          take: pageSize,
-          orderBy: [{ title: 'asc' }, { id: 'asc' }],
-        }),
+    return prismaClient.$transaction(async db => {
+      const [categories, totalCategories, transactionGroups] =
+        await Promise.all([
+          db.category.findMany({
+            where: { userId },
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+            orderBy: [{ title: 'asc' }, { id: 'asc' }],
+          }),
+          db.category.count({ where: { userId } }),
+          db.transaction.groupBy({
+            by: ['categoryId'],
+            where: { userId, category: { userId } },
+            _count: { _all: true },
+            _sum: { amount: true },
+            orderBy: { _count: { categoryId: 'desc' } },
+          }),
+        ]);
 
-        prismaClient.category.count({
-          where: { userId },
-        }),
+      const groupsByCategory = new Map(
+        transactionGroups.map(group => [group.categoryId, group])
+      );
+      const totalTransactions = transactionGroups.reduce(
+        (total, group) => total + group._count._all,
+        0
+      );
+      const highestCount = transactionGroups[0]?._count._all ?? 0;
+      const mostUsedCategory = await db.category.findFirst({
+        where: {
+          userId,
+          id: highestCount
+            ? {
+                in: transactionGroups
+                  .filter(group => group._count._all === highestCount)
+                  .map(group => group.categoryId),
+              }
+            : undefined,
+        },
+        orderBy: [{ title: 'desc' }, { id: 'desc' }],
+        select: { title: true, icon: true },
+      });
 
-        prismaClient.transaction.groupBy({
-          by: ['categoryId'],
-          where: { userId },
-          _count: { _all: true },
-        }),
+      const items = categories.map(category => {
+        const group = groupsByCategory.get(category.id);
+        return {
+          ...category,
+          transactionsCount: group?._count._all ?? 0,
+          transactionsBalance: group?._sum.amount ?? 0,
+        };
+      });
 
-        prismaClient.transaction.groupBy({
-          by: ['categoryId'],
-          where: { userId },
-          _sum: {
-            amount: true,
-          },
-        }),
-      ]);
-
-    const countsByCategory = new Map(
-      counts.map(count => [count.categoryId, count._count._all])
-    );
-
-    const amountsByCategory = new Map(
-      amounts.map(amount => [amount.categoryId, amount._sum.amount ?? 0])
-    );
-
-    const categoriesWithCounts = categories.map(category => ({
-      ...category,
-      transactionsCount: countsByCategory.get(category.id) || 0,
-      transactionsBalance: amountsByCategory.get(category.id) || 0,
-    }));
-
-    return {
-      items: categoriesWithCounts,
-      total: totalCategories,
-      totalPages: Math.ceil(totalCategories / pageSize),
-    };
+      return {
+        items,
+        total: totalCategories,
+        totalPages: Math.ceil(totalCategories / pageSize),
+        totalTransactions,
+        mostUsedCategory: mostUsedCategory && {
+          ...mostUsedCategory,
+          transactionsCount: highestCount,
+        },
+      };
+    });
   }
 
   async listCategoriesOptions(userId: string) {

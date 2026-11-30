@@ -1,23 +1,15 @@
 import { ArrowUpDownIcon, TagIcon } from 'lucide-react';
 
-import type { Category } from '@/@types';
+import type { CategoryListWithSummary } from '@/@types';
 
 import { getCategoryIcon } from './get-category-icon';
 
-export const mountCategoriesSummary = (categories: Category[]) => {
-  const transactionsTotalCount = categories.reduce(
-    (acc, category) => acc + category.transactionsCount,
-    0
-  );
-
-  const categoriesAmount = categories.length;
-
-  const mostUsedCategory = categories.reduce((prev, current) => {
-    return prev.transactionsCount > current.transactionsCount ? prev : current;
-  }, categories[0]);
+export const mountCategoriesSummary = (data?: CategoryListWithSummary) => {
+  const categoriesAmount = data?.total ?? 0;
+  const mostUsedCategory = data?.mostUsedCategory;
 
   const mostUsedCategoryTitle =
-    mostUsedCategory?.transactionsCount > 0
+    mostUsedCategory && mostUsedCategory.transactionsCount > 0
       ? 'Categoria mais utilizada'
       : 'Categoria em destaque';
 
@@ -39,7 +31,7 @@ export const mountCategoriesSummary = (categories: Category[]) => {
         component: ArrowUpDownIcon,
         className: 'text-purple-base size-8 pt-2',
       },
-      value: transactionsTotalCount,
+      value: data?.totalTransactions ?? 0,
       visible: true,
     },
     {

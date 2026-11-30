@@ -9,7 +9,7 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import type { Category, CategoryList } from '@/@types';
+import type { Category, CategoryListWithSummary } from '@/@types';
 import { Badge } from '@/components/badge';
 import { CategoryDialog } from '@/components/dialogs/category.dialog';
 import { DeleteCategoryDialog } from '@/components/dialogs/delete-category.dialog';
@@ -39,9 +39,10 @@ export const CategoriesPage = () => {
   const categoryItems = generateArray(8);
 
   const { data, loading, refetch, fetchMore } = useQuery<{
-    listCategories: CategoryList;
+    listCategories: CategoryListWithSummary;
   }>(LIST_CATEGORIES, {
     variables: { filters: { page: 1, pageSize: PAGE_SIZE } },
+    fetchPolicy: 'network-only',
   });
 
   const handleComplete = async () => {
@@ -81,7 +82,7 @@ export const CategoriesPage = () => {
   const totalCategories = data?.listCategories?.total || 0;
   const hasMore = !!categories && categories.length < totalCategories;
 
-  const { categoriesSummary } = mountCategoriesSummary(categories);
+  const { categoriesSummary } = mountCategoriesSummary(data?.listCategories);
 
   const handleLoadMore = () => {
     if (hasMore) {
@@ -153,7 +154,7 @@ export const CategoriesPage = () => {
 
         {/* Summary cards*/}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-          {loading ? (
+          {loading && !data ? (
             <>
               {categorySummaryItems.map(item => (
                 <div

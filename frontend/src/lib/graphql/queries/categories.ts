@@ -13,6 +13,12 @@ export const LIST_CATEGORIES = gql`
       }
       total
       totalPages
+      totalTransactions
+      mostUsedCategory {
+        title
+        icon
+        transactionsCount
+      }
     }
   }
 `;

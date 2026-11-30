@@ -54,8 +54,16 @@ type CategoryOptions {
 
 type CategoryPageModel {
   items: [CategoryModel!]!
+  mostUsedCategory: CategorySummaryItem
   total: Int!
   totalPages: Int!
+  totalTransactions: Int!
+}
+
+type CategorySummaryItem {
+  icon: String!
+  title: String!
+  transactionsCount: Int!
 }
 
 input CreateCategoryInput {

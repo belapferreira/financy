@@ -46,6 +46,14 @@ export interface CategoryList {
   totalPages: number;
 }
 
+export interface CategoryListWithSummary extends CategoryList {
+  totalTransactions: number;
+  mostUsedCategory: Pick<
+    Category,
+    'title' | 'icon' | 'transactionsCount'
+  > | null;
+}
+
 export interface CategoryOptions {
   id: string;
   title: string;
