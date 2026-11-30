@@ -1,7 +1,7 @@
 import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from 'cn';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import type z from 'zod';
@@ -30,7 +30,7 @@ interface CategoryDialogProps extends Omit<
   ComponentProps<typeof Dialog>,
   'onOpenChange'
 > {
-  children?: ReactNode;
+  children: ReactElement;
   onOpenChange?: (open: boolean) => void;
   onComplete?: () => void;
   category?: Partial<Category> | null;
@@ -154,7 +154,7 @@ export const CategoryDialog = (props: CategoryDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="p-6 w-md gap-6 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-foreground font-semibold">

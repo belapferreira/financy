@@ -2,7 +2,7 @@ import { skipToken, useMutation, useQuery } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from 'cn';
 import { CircleArrowDownIcon, CircleArrowUpIcon } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import type z from 'zod';
@@ -42,7 +42,7 @@ interface TransactionDialogProps extends Omit<
   ComponentProps<typeof Dialog>,
   'onOpenChange'
 > {
-  children?: ReactNode;
+  children: ReactElement;
   onOpenChange?: (open: boolean) => void;
   onComplete?: () => void;
   transaction?: Partial<Transaction> | null;
@@ -169,7 +169,7 @@ export const TransactionDialog = (props: TransactionDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="p-6 w-md gap-6 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-foreground font-semibold">

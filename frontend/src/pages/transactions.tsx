@@ -434,61 +434,65 @@ export const TransactionsPage = () => {
                 </TableBody>
 
                 <TableFooter className="flex gap-6 w-full px-6 py-4 bg-white rounded-b-xl">
-                  <TableRow className="flex items-center justify-between gap-6 w-full">
-                    <span className="shrink-0">
-                      {firstResult} a {lastResult} | {total} resultados
-                    </span>
+                  <TableRow className="w-full">
+                    <TableCell colSpan={6} className="block w-full p-0">
+                      <div className="flex items-center justify-between gap-6">
+                        <span className="shrink-0">
+                          {firstResult} a {lastResult} | {total} resultados
+                        </span>
 
-                    <Pagination className="justify-end">
-                      <PaginationContent>
-                        <PaginationItem>
-                          <PaginationPrevious
-                            href="#"
-                            size="icon"
-                            aria-disabled={previousDisabled}
-                            tabIndex={previousDisabled ? -1 : undefined}
-                            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-                            onClick={event => {
-                              event.preventDefault();
-                              handlePageChange(page - 1);
-                            }}
-                          />
-                        </PaginationItem>
+                        <Pagination className="justify-end">
+                          <PaginationContent>
+                            <PaginationItem>
+                              <PaginationPrevious
+                                href="#"
+                                size="icon"
+                                aria-disabled={previousDisabled}
+                                tabIndex={previousDisabled ? -1 : undefined}
+                                className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                                onClick={event => {
+                                  event.preventDefault();
+                                  handlePageChange(page - 1);
+                                }}
+                              />
+                            </PaginationItem>
 
-                        {visiblePages.map(pageNumber => (
-                          <PaginationItem key={pageNumber}>
-                            <PaginationLink
-                              href="#"
-                              aria-label={`Ir para a página ${pageNumber}`}
-                              isActive={pageNumber === page}
-                              aria-disabled={loading}
-                              tabIndex={loading ? -1 : undefined}
-                              className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-                              onClick={event => {
-                                event.preventDefault();
-                                handlePageChange(pageNumber);
-                              }}
-                            >
-                              {pageNumber}
-                            </PaginationLink>
-                          </PaginationItem>
-                        ))}
+                            {visiblePages.map(pageNumber => (
+                              <PaginationItem key={pageNumber}>
+                                <PaginationLink
+                                  href="#"
+                                  aria-label={`Ir para a página ${pageNumber}`}
+                                  isActive={pageNumber === page}
+                                  aria-disabled={loading}
+                                  tabIndex={loading ? -1 : undefined}
+                                  className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                                  onClick={event => {
+                                    event.preventDefault();
+                                    handlePageChange(pageNumber);
+                                  }}
+                                >
+                                  {pageNumber}
+                                </PaginationLink>
+                              </PaginationItem>
+                            ))}
 
-                        <PaginationItem>
-                          <PaginationNext
-                            href="#"
-                            size="icon"
-                            aria-disabled={nextDisabled}
-                            tabIndex={nextDisabled ? -1 : undefined}
-                            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-                            onClick={event => {
-                              event.preventDefault();
-                              handlePageChange(page + 1);
-                            }}
-                          />
-                        </PaginationItem>
-                      </PaginationContent>
-                    </Pagination>
+                            <PaginationItem>
+                              <PaginationNext
+                                href="#"
+                                size="icon"
+                                aria-disabled={nextDisabled}
+                                tabIndex={nextDisabled ? -1 : undefined}
+                                className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                                onClick={event => {
+                                  event.preventDefault();
+                                  handlePageChange(page + 1);
+                                }}
+                              />
+                            </PaginationItem>
+                          </PaginationContent>
+                        </Pagination>
+                      </div>
+                    </TableCell>
                   </TableRow>
                 </TableFooter>
               </Table>

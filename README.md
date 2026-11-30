@@ -1,12 +1,13 @@
 # Financy
 
-## Frontend
+Financy is a personal finance app for managing transactions and categories.
 
-For instructions on how to run the web app access the [frontend](./frontend/) folder.
+## Run locally
 
-## Backend
-
-For instructions on how to run the server access the [backend](./backend/) folder.
+1. Use Node.js 24 and its bundled npm.
+2. In the `backend` directory, follow the [backend setup](./backend/README.md#beginner-starting-the-application) to configure the API, generate the Prisma client, and apply the SQLite migrations.
+3. In a second terminal, follow the [frontend setup](./frontend/README.md#beginner-starting-the-application) to connect the web app to the API and start Vite.
+4. Open <http://localhost:5173> and create an account. The GraphQL API runs at <http://localhost:4000/graphql>.
 
 ## License
 

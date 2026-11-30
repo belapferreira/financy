@@ -20,7 +20,7 @@ export class CategoryModel {
   color!: string;
 
   @Field(() => Number)
-  transactionsCount?: number;
+  transactionsCount!: number;
 
   @Field(() => Number, { nullable: true })
   transactionsBalance?: number;

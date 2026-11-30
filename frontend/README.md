@@ -87,17 +87,17 @@ Run these commands from the `frontend` directory.
 
 ### :building_construction: Software architecture
 
-React Router defines the application routes. The root route shows the dashboard
-for a signed-in user and redirects guests to the login screen.
+React Router defines the application routes. At `/`, signed-in users see the
+dashboard and guests see the login screen. Visiting `/login` redirects to `/`.
 
-| Route           | Screen       |
-| --------------- | ------------ |
-| `/`             | Dashboard    |
-| `/login`        | Sign in      |
-| `/register`     | Registration |
-| `/transactions` | Transactions |
-| `/categories`   | Categories   |
-| `/profile`      | Profile      |
+| Route           | Screen               |
+| --------------- | -------------------- |
+| `/`             | Dashboard or sign in |
+| `/login`        | Redirects to `/`     |
+| `/register`     | Registration         |
+| `/transactions` | Transactions         |
+| `/categories`   | Categories           |
+| `/profile`      | Profile              |
 
 | Location                               | Responsibility                                      |
 | -------------------------------------- | --------------------------------------------------- |

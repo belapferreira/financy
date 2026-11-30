@@ -18,7 +18,7 @@ export class CategoryService {
       },
     });
 
-    return category;
+    return { ...category, transactionsCount: 0 };
   }
 
   async listCategories(
@@ -109,7 +109,7 @@ export class CategoryService {
       throw new ResourceNotFoundError('Category');
     }
 
-    const updatedCategory = await prismaClient.category.update({
+    const { _count, ...updatedCategory } = await prismaClient.category.update({
       where: { id, userId },
       data: {
         title: data.title,
@@ -117,9 +117,12 @@ export class CategoryService {
         icon: data.icon,
         color: data.color,
       },
+      include: {
+        _count: { select: { transactions: { where: { userId } } } },
+      },
     });
 
-    return updatedCategory;
+    return { ...updatedCategory, transactionsCount: _count.transactions };
   }
 
   async deleteCategory(id: string, userId: string) {

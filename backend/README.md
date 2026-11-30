@@ -29,7 +29,7 @@
 ### :computer: Features
 
 - [x] Register a user with a unique email and a hashed password;
-- [x] Sign in and receive access and refresh tokens;
+- [x] Sign in, refresh the session, and sign out;
 - [x] Retrieve a user profile by ID after authentication;
 - [x] Create, list, update, and delete the authenticated user's transactions;
 - [x] Record transactions as income or expense;
@@ -65,15 +65,17 @@ cd financy/backend
 
 ### :beginner: Starting the application
 
-1. In the `backend` directory, create a `.env` file with these variables:
+1. In the `backend` directory, copy [.env.example](./.env.example) to `.env`.
 
-   ```dotenv
-   DATABASE_URL="file:./dev.db"
-   JWT_SECRET="replace-with-a-random-secret"
+   ```bash
+   cp .env.example .env
    ```
 
-   `DATABASE_URL` selects the SQLite database file. `JWT_SECRET` signs and verifies
-   authentication tokens. You can generate a random secret with:
+   In PowerShell, run `Copy-Item .env.example .env`. The example points
+   `DATABASE_URL` at the local `dev.db` SQLite file and allows
+   `http://localhost:5173` through `CORS_ORIGINS`. If you run the frontend at a
+   different origin, set `CORS_ORIGINS` to a JSON array containing that origin.
+   Generate a random value and use it to replace the example `JWT_SECRET`.
 
    ```bash
    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
@@ -82,7 +84,7 @@ cd financy/backend
 2. Install dependencies:
 
    ```bash
-   npm install
+   npm ci
    ```
 
 3. Generate the Prisma client:
@@ -139,6 +141,7 @@ code quality checks are:
 ```bash
 npm run lint
 npm run format:check
+npx --no-install tsc --noEmit
 ```
 
 ### :art: Formatting and linting
@@ -245,9 +248,8 @@ messages, names, and codes through GraphQL errors. Defined codes include
 
 ### :world_map: System Design
 
-The current system consists of a client calling one GraphQL backend, which reads
-and writes an embedded SQLite database file. A frontend is referenced by the root
-README, but its source is not present in this checkout.
+The [React frontend](../frontend/README.md) calls the GraphQL backend, which
+reads and writes an embedded SQLite database file.
 
 ```mermaid
 flowchart LR
@@ -268,8 +270,10 @@ flowchart LR
 
 Registration checks for an existing email, hashes the password with bcrypt, and
 stores the user. Login checks the stored password hash. Both operations return
-the user, an access token valid for **30 minutes**, and a refresh token valid for
-**two days**.
+the user and an access token valid for **30 minutes**. They also set an HTTP-only
+refresh cookie for a session that lasts **two days**. The `refreshSession`
+mutation rotates the refresh token, and `logout` revokes the session and clears
+the cookie.
 
 For protected operations, send the access token in the HTTP headers:
 
@@ -304,17 +308,20 @@ sequenceDiagram
 
 Transaction and category list operations filter by the authenticated user's ID.
 Updates and deletions include both the record ID and user ID in database
-conditions. The client supplies the record data; the backend derives ownership
-from the authenticated user.
+conditions. The client supplies the record data, and the backend derives
+ownership from the authenticated user.
 
 #### Data model
 
-The database contains three tables, mapped from the Prisma models:
+The [Prisma schema](./prisma/schema.prisma) defines five application tables:
 
 ```mermaid
 erDiagram
     USER ||--o{ TRANSACTION : owns
     USER ||--o{ CATEGORY : owns
+    CATEGORY ||--o{ TRANSACTION : classifies
+    USER ||--o{ AUTH_SESSION : starts
+    AUTH_SESSION ||--o{ REFRESH_TOKEN : issues
 
     USER {
         string id PK
@@ -329,7 +336,7 @@ erDiagram
         string description
         datetime date
         float amount
-        string category
+        string categoryId FK
         string userId FK
         datetime createdAt
     }
@@ -342,30 +349,40 @@ erDiagram
         string userId FK
         datetime createdAt
     }
+    AUTH_SESSION {
+        string id PK
+        string userId FK
+        datetime createdAt
+        datetime expiresAt
+        datetime revokedAt
+    }
+    REFRESH_TOKEN {
+        string id PK
+        string sessionId FK
+        string tokenHash UK
+        datetime createdAt
+        datetime usedAt
+    }
 ```
 
 IDs are generated as UUIDs. User emails are unique. Transactions and categories
-reference their owner through `userId`, with cascading deletion configured in the
-schema. Transaction types are restricted to `income` and `expense`; category
-colors and icons also have predefined enum values.
+reference their owner through `userId`. Transactions also reference a category
+through `categoryId`. The API requires that category to belong to the transaction
+owner. Deleting a category deletes its associated transactions. Transaction
+types are restricted to `income` and `expense`. Category colors and icons also
+have predefined enum values.
 
 #### Current scope and design considerations
 
-- **Category association:** `Transaction.category` stores a string. There is no
-  foreign key connecting a transaction to a category record.
 - **Amounts:** transaction amounts use `Float`. Exact monetary arithmetic would
   require an explicit precision strategy, such as integer minor units.
-- **Token lifecycle:** refresh tokens are issued, but refresh, logout, rotation,
-  and revocation operations are not implemented. Token verification currently
-  uses the same secret and payload shape for both token types, without a token
-  purpose check.
-- **Profile access:** `getUser(id)` requires authentication and accepts any user
-  ID; it does not restrict the lookup to the current user's profile.
+- **Profile access:** `getUser(id)` allows an authenticated caller to look up
+  the profile for a supplied user ID.
 - **Validation:** GraphQL enforces schema types and required inputs. Additional
   input validation through TypeGraphQL is disabled with `validate: false`.
-- **Listing and nested fields:** lists have no pagination or filtering beyond
-  ownership. Requesting the nested `user` field performs a separate user lookup
-  for each transaction or category; request-level batching is not implemented.
+- **Listing and nested fields:** both lists are paginated. The transaction list
+  supports filters for description, type, category, and date range. Requesting
+  the nested `user` field performs a separate lookup for each record.
 - **Runtime topology:** the implementation uses an embedded database and one
   backend process. Multiple instances sharing data would need a database and
   storage strategy. Caching, queues, background workers, and production deployment
