@@ -7,8 +7,6 @@ import {
 import type { TransactionSummary } from '@/@types';
 
 export const mountDashboardSummary = (data: TransactionSummary) => {
-  console.log('data to mount', data);
-
   const summary = [
     {
       slug: 'total-balance',

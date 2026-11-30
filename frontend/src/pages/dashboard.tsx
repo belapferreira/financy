@@ -114,7 +114,10 @@ export const DashboardPage = () => {
 
             <CardContent className="p-0">
               {transactions.map(transaction => (
-                <div className="flex items-center justify-between gap-6 px-6 py-4 border-b last:border-b-0">
+                <div
+                  key={transaction.id}
+                  className="flex items-center justify-between gap-6 px-6 py-4 border-b last:border-b-0"
+                >
                   {/* Left */}
                   <div className="flex items-center gap-4">
                     {/* Tile */}
